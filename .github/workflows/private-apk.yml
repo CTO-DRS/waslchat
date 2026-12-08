@@ -1,0 +1,76 @@
+name: Private APK build (wasl-chat)
+
+# يبني APK موقّعاً لمستودع wasl-chat الخاص على دقائق المستودع العام المجانية.
+# الأمان: لا يُنشر أي سر ولا كود مصدري ولا APK مكشوف —
+#  • التشغيل يدوي فقط ولصاحب المستودع وحده.
+#  • الكود يُسحب بمفتاح نشر للقراءة فقط، ومفتاح التوقيع من سرّ مشفّر ويُحذف بعد البناء.
+#  • الـAPK يُشفَّر (AES256) قبل رفعه كمرفق، ويُحذف المرفق بعد يوم.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: فرع أو commit في wasl-chat
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: private-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.actor == 'CTO-DRS'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout private source (read-only deploy key)
+        uses: actions/checkout@v4
+        with:
+          repository: CTO-DRS/wasl-chat
+          ref: ${{ inputs.ref }}
+          ssh-key: ${{ secrets.WASL_PRIVATE_DEPLOY_KEY }}
+          persist-credentials: false
+          path: src
+          show-progress: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+      - name: Build (quiet)
+        working-directory: src
+        env:
+          KEYSTORE_B64: ${{ secrets.WASL_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.WASL_KEYSTORE_PASSWORD }}
+        run: |
+          echo "commit: $(git rev-parse --short HEAD)"
+          echo "$KEYSTORE_B64" | base64 -d > android/app/wasl-release.jks
+          flutter pub get > /tmp/pub.txt 2>&1 || { echo "pub get failed"; exit 1; }
+          if ! flutter build apk --release --target-platform android-arm64 > /tmp/build.txt 2>&1; then
+            echo "build failed"; grep -E "error:|FAILURE|What went wrong" /tmp/build.txt | grep -v "/src/lib" | head -20; exit 1
+          fi
+          rm -f android/app/wasl-release.jks
+          BYTES=$(stat -c %s build/app/outputs/flutter-apk/app-release.apk)
+          echo "### APK arm64: $((BYTES / 1048576)) MB" >> "$GITHUB_STEP_SUMMARY"
+      - name: Encrypt APK
+        env:
+          PASS: ${{ secrets.APK_ENC_PASSPHRASE }}
+        run: |
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" \
+            --symmetric --cipher-algo AES256 -o wasl_chat.apk.gpg \
+            src/build/app/outputs/flutter-apk/app-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wasl_chat_apk_encrypted
+          path: wasl_chat.apk.gpg
+          retention-days: 1
+      - name: Wipe
+        if: always()
+        run: rm -rf src wasl_chat.apk.gpg /tmp/build.txt /tmp/pub.txt
