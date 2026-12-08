@@ -1,0 +1,82 @@
+name: Private CI runner (wasl-chat)
+
+# يشغّل بوابة الجودة لمستودع wasl-chat الخاص على دقائق المستودع العام المجانية.
+# الأمان: لا يُنشر أي سر ولا كود مصدري —
+#  • التشغيل يدوي فقط (workflow_dispatch) ولصاحب المستودع وحده؛ لا pull_request.
+#  • الكود الخاص يُسحب لحظة التشغيل بمفتاح نشر للقراءة فقط مخزّن كسرّ مشفّر.
+#  • لا مرفقات ولا كاش للكود؛ السجل يطبع الأعداد وأسماء الاختبارات الفاشلة فقط.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: فرع أو commit في wasl-chat
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: private-ci-${{ inputs.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    if: github.actor == 'CTO-DRS'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout private source (read-only deploy key)
+        uses: actions/checkout@v4
+        with:
+          repository: CTO-DRS/wasl-chat
+          ref: ${{ inputs.ref }}
+          ssh-key: ${{ secrets.WASL_PRIVATE_DEPLOY_KEY }}
+          persist-credentials: false
+          path: src
+          show-progress: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+      - name: Gate (counts only)
+        working-directory: src
+        run: |
+          set +e
+          echo "commit: $(git rev-parse --short HEAD)"
+          flutter pub get > /tmp/pub.txt 2>&1 || { echo "pub get failed"; exit 1; }
+          flutter analyze --fatal-infos > /tmp/analyze.txt 2>&1
+          A=$?
+          ISSUES=$(grep -cE '^\s*(error|warning|info) •' /tmp/analyze.txt)
+          echo "analyze: exit=$A issues=$ISSUES"
+          flutter test --reporter json > /tmp/test.json 2>/dev/null
+          T=$?
+          python3 - <<'PY'
+          import json
+          names, res = {}, {}
+          for line in open('/tmp/test.json', encoding='utf-8', errors='ignore'):
+              try:
+                  e = json.loads(line)
+              except Exception:
+                  continue
+              if e.get('type') == 'testStart':
+                  names[e['test']['id']] = e['test']['name']
+              elif e.get('type') == 'testDone' and not e.get('hidden'):
+                  res[e['testID']] = 'skip' if e.get('skipped') else e.get('result')
+          ok = sum(1 for v in res.values() if v == 'success')
+          sk = sum(1 for v in res.values() if v == 'skip')
+          bad = [names.get(k, '?') for k, v in res.items() if v not in ('success', 'skip')]
+          print(f"tests: passed={ok} skipped={sk} failed={len(bad)}")
+          for n in bad[:50]:
+              print(f"  FAILED: {n}")
+          with open('/tmp/summary.md', 'w') as f:
+              f.write(f"passed {ok} · skipped {sk} · failed {len(bad)}\n")
+          PY
+          cat /tmp/summary.md >> "$GITHUB_STEP_SUMMARY"
+          echo "analyze issues: $ISSUES" >> "$GITHUB_STEP_SUMMARY"
+          rm -f /tmp/analyze.txt /tmp/test.json /tmp/pub.txt
+          [ $A -eq 0 ] && [ $T -eq 0 ]
+      - name: Wipe source
+        if: always()
+        run: rm -rf src
