@@ -57,7 +57,9 @@ async function authFetch(path: string, init: RequestInit = {}, token?: string) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data?.msg || data?.error_description || data?.message || `auth_${res.status}`);
+    const err = new Error(data?.msg || data?.error_description || data?.message || `auth_${res.status}`) as Error & { status?: number; code?: string };
+    err.status = res.status; err.code = data?.error_code || data?.code;
+    throw err;
   }
   return data;
 }
@@ -69,9 +71,12 @@ export async function signIn(email: string, password: string): Promise<Session> 
   saveSession(s); return s;
 }
 export async function signUp(email: string, password: string, redirectTo: string) {
-  return authFetch(`/signup?redirect_to=${encodeURIComponent(redirectTo)}`, {
+  const res = await authFetch(`/signup?redirect_to=${encodeURIComponent(redirectTo)}`, {
     method: "POST", body: JSON.stringify({ email, password }),
   });
+  // With email confirmation off, signup returns a live session.
+  if (res?.access_token) saveSession(res);
+  return res;
 }
 export async function recover(email: string, redirectTo: string) {
   return authFetch(`/recover?redirect_to=${encodeURIComponent(redirectTo)}`, {
@@ -101,4 +106,46 @@ export async function magicLink(email: string, redirectTo: string) {
     method: "POST",
     body: JSON.stringify({ email, create_user: true }),
   });
+}
+
+// --- Session refresh -------------------------------------------------
+// Access tokens expire (~1h); use the stored refresh token instead of
+// silently signing the user out.
+export async function refreshSession(): Promise<Session | null> {
+  const s = loadSession();
+  if (!s?.refresh_token || !supabaseConfigured) return null;
+  try {
+    const next = await authFetch("/token?grant_type=refresh_token", {
+      method: "POST", body: JSON.stringify({ refresh_token: s.refresh_token }),
+    });
+    saveSession(next);
+    return next as Session;
+  } catch {
+    saveSession(null);
+    return null;
+  }
+}
+
+// Returns a session whose access token is still valid, refreshing when
+// expired or about to expire (60s margin).
+export async function validSession(): Promise<Session | null> {
+  const s = captureHashSession() ?? loadSession();
+  if (!s) return null;
+  const now = Math.floor(Date.now() / 1000);
+  if (s.expires_at && s.expires_at - now > 60) return s;
+  if (s.refresh_token) return (await refreshSession()) ?? s;
+  return s;
+}
+
+// Set a new password with a recovery (or any signed-in) session token.
+export async function updatePassword(token: string, password: string) {
+  return authFetch("/user", {
+    method: "PUT", body: JSON.stringify({ password }),
+  }, token);
+}
+
+// True when the current URL hash is a password-recovery return.
+export function isRecoveryHash(): boolean {
+  if (typeof window === "undefined") return false;
+  return new URLSearchParams(window.location.hash.replace(/^#/, "")).get("type") === "recovery";
 }

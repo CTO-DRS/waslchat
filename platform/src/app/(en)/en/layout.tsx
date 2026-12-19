@@ -6,6 +6,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 const arabicSans = IBM_Plex_Sans_Arabic({ variable: "--font-arabic", subsets: ["arabic"], weight: ["400","500","600","700"], display: "swap" });
 import "../../globals.css";
 export const metadata: Metadata = {
+  metadataBase: new URL("https://waslchat.app"),
   title: "Wasl Chat · Connect without limits, in complete privacy",
   description: "Wasl Chat is a free Arabic-first messaging app: encrypted private chats, groups, communities, channels, and a smart assistant.",
   applicationName: "Wasl Chat",
@@ -16,8 +17,8 @@ export const metadata: Metadata = {
     apple: [{ url: "/icon.svg", type: "image/svg+xml" }],
   },
   alternates: { languages: { ar: "/", en: "/en" } },
-  openGraph: { title: "Wasl Chat · Connect without limits, in complete privacy", description: "Wasl Chat is a free Arabic-first messaging app: encrypted private chats, groups, communities, channels, and a smart assistant.", type: "website", locale: "en_US" },
-  twitter: { card: "summary_large_image" },
+  openGraph: { title: "Wasl Chat · Connect without limits, in complete privacy", description: "Wasl Chat is a free Arabic-first messaging app: encrypted private chats, groups, communities, channels, and a smart assistant.", type: "website", locale: "en_US", url: "https://waslchat.app/en", siteName: "Wasl Chat", images: [{ url: "/hero.jpg", width: 1600, height: 873, alt: "Wasl Chat" }] },
+  twitter: { card: "summary_large_image", images: ["/hero.jpg"] },
 };
 export const viewport: Viewport = { themeColor: "#0A0B0D" };
 export default function Layout({ children }: { children: ReactNode }) {

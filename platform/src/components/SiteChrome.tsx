@@ -25,6 +25,14 @@ function ThemeToggle({ label }: { label: string }) {
 export function SiteChrome({ locale, query, onQuery, children }: { locale: Locale; query?: string; onQuery?: (q: string) => void; children: ReactNode }) {
   const ar = locale === "ar"; const s = t[locale]; const base = ar ? "" : "/en";
   const searchRef = useRef<HTMLInputElement>(null);
+  const [localQuery, setLocalQuery] = useState("");
+  const searchValue = query ?? localQuery;
+  const onSearch = (v: string) => { if (onQuery) onQuery(v); else setLocalQuery(v); };
+  const submitSearch = () => {
+    if (onQuery) return; // already filtering live on the home page
+    const q = localQuery.trim();
+    window.location.href = `${base}/?q=${encodeURIComponent(q)}#library`;
+  };
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
   const [path, setPath] = useState("");
@@ -62,7 +70,7 @@ export function SiteChrome({ locale, query, onQuery, children }: { locale: Local
   ];
   return (
     <div className="flex min-h-screen flex-col">
-      <a href="#library" className="skip-link">{s.skip}</a>
+      <a href="#main" className="skip-link">{s.skip}</a>
       {/* Exceptional floating top bar — Wasl teal glass capsule */}
       <header className="sticky top-0 z-40 px-3 pt-3 sm:px-4">
         <div className={`wasl-ring relative mx-auto flex max-w-7xl items-center gap-2 rounded-[26px] border border-white/10 px-3 backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 sm:gap-3 sm:px-4 ${scrolled ? "h-14 bg-background/75 shadow-[0_18px_50px_-18px_rgba(20,184,166,0.45)]" : "h-16 bg-background/55 shadow-[0_10px_36px_-16px_rgba(6,182,212,0.35)]"}`}>
@@ -86,15 +94,17 @@ export function SiteChrome({ locale, query, onQuery, children }: { locale: Local
           </nav>
           <div className="relative ms-auto w-full min-w-0 max-w-[170px] flex-1 transition-all duration-300 focus-within:max-w-[260px] sm:max-w-xs sm:focus-within:max-w-sm">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-teal-500" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <input ref={searchRef} type="search" value={query ?? ""} onChange={(e) => onQuery?.(e.target.value)} placeholder={s.search} aria-label={s.search}
-              className="h-11 w-full rounded-full border border-border/70 bg-muted/50 ps-9 pe-9 text-sm outline-none transition-all placeholder:text-muted-foreground focus:border-teal-500/60 focus:bg-background focus:shadow-[0_0_0_4px_rgba(20,184,166,0.15)]" />
+            <input ref={searchRef} type="search" value={searchValue} onChange={(e) => onSearch(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") submitSearch(); }}
+              placeholder={s.search} aria-label={s.search}
+              className="h-12 w-full rounded-full border border-border/70 bg-muted/50 ps-9 pe-9 text-sm outline-none transition-all placeholder:text-muted-foreground focus:border-teal-500/60 focus:bg-background focus:shadow-[0_0_0_4px_rgba(20,184,166,0.15)]" />
             <kbd className="pointer-events-none absolute end-3 top-1/2 hidden -translate-y-1/2 items-center rounded border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:flex">/</kbd>
           </div>
           <a href="https://cto-drs.com" className="hidden h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors hover:border-teal-500/50 hover:text-teal-600 dark:hover:text-teal-300 md:inline-flex">{s.expert}</a>
           <ThemeToggle label={s.theme} />
-          <div role="group" aria-label="Language" className="flex h-11 shrink-0 items-center rounded-full border border-border/70 bg-muted/50 p-1">
-            <a href="/en" aria-current={!ar ? "page" : undefined} className={`flex h-9 items-center rounded-full px-2.5 text-xs font-semibold transition-all sm:px-3 ${!ar ? "wasl-grad text-white shadow-md shadow-teal-500/30" : "text-muted-foreground hover:text-foreground"}`}>EN</a>
-            <a href="/" aria-current={ar ? "page" : undefined} className={`flex h-9 items-center rounded-full px-2.5 text-xs font-semibold transition-all sm:px-3 ${ar ? "wasl-grad text-white shadow-md shadow-teal-500/30" : "text-muted-foreground hover:text-foreground"}`}>عربي</a>
+          <div role="group" aria-label="Language" className="flex shrink-0 items-center rounded-full border border-border/70 bg-muted/50 p-0.5">
+            <a href={ar ? `/en${path === "/" ? "" : path}` : (path || "/en")} aria-current={!ar ? "page" : undefined} className={`flex h-12 min-h-12 items-center rounded-full px-3 text-xs font-semibold transition-all ${!ar ? "wasl-grad text-white shadow-md shadow-teal-500/30" : "text-muted-foreground hover:text-foreground"}`}>EN</a>
+            <a href={!ar ? (path.replace(/^\/en/, "") || "/") : (path || "/")} aria-current={ar ? "page" : undefined} className={`flex h-12 min-h-12 items-center rounded-full px-3 text-xs font-semibold transition-all ${ar ? "wasl-grad text-white shadow-md shadow-teal-500/30" : "text-muted-foreground hover:text-foreground"}`}>عربي</a>
           </div>
           <a href={APK_DOWNLOAD_URL} className="wasl-grad wasl-shine hidden h-11 shrink-0 items-center gap-1.5 rounded-full px-5 text-sm font-bold text-white shadow-lg shadow-teal-500/35 transition-transform hover:scale-[1.03] active:scale-95 sm:inline-flex">↓ {s.download}</a>
           <span aria-hidden className="absolute inset-x-6 bottom-0 h-[2px] origin-start rounded-full bg-gradient-to-r from-teal-400 via-cyan-500 to-sky-500 transition-transform duration-150" style={{ transform: `scaleX(${progress})` }} />

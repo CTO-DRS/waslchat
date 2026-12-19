@@ -3,7 +3,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { SiteChrome, type Locale } from "@/components/SiteChrome";
 import {
   supabaseConfigured, signIn, signUp, recover, getUser, signOut,
-  googleUrl, githubUrl, magicLink, captureHashSession, loadSession, type Session,
+  googleUrl, githubUrl, magicLink, validSession, updatePassword,
+  isRecoveryHash, captureHashSession, type Session,
 } from "@/lib/supabase";
 
 const t = {
@@ -18,13 +19,25 @@ const t = {
     magicNeedEmail: "أدخل بريدك الإلكتروني أولاً لإرسال رابط الدخول.",
     forgot: "نسيت كلمة المرور؟", recoverSent: "أرسلنا رابط استرجاع إلى بريدك إن كان الحساب موجوداً.",
     noAccount: "ليس لديك حساب؟", haveAccount: "لديك حساب؟",
-    checkMail: "تحقق من بريدك لتأكيد الحساب، ثم سجّل الدخول.",
+    checkMail: "تم إنشاء حسابك. سجّل الدخول الآن بنفس البريد وكلمة المرور.",
     notConfigured: "الحسابات قيد الإعداد على هذا النشر. جرّب نسخة الويب أو التطبيق حالياً.",
     signedInAs: "مسجّل الدخول بـ", session: "الجلسة نشطة", logout: "تسجيل الخروج",
     web: "فتح نسخة الويب", download: "تحميل التطبيق", loading: "جارٍ التحقق…",
     needLogin: "سجّل الدخول لعرض حسابك.", err: "تعذّر إتمام الطلب. تحقق من البيانات وحاول مجدداً.",
     developer: "المطوّر", devSub: "CTO.DRS — تابع المطوّر وتواصل معه على حساباته الرسمية.",
     whatsapp: "واتساب تجاري", website: "الموقع الرسمي",
+    errBadCreds: "البريد أو كلمة المرور غير صحيحة.",
+    errRate: "محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.",
+    errNetwork: "تعذّر الاتصال بالخادم. تحقق من اتصالك وحاول مجدداً.",
+    errExists: "يوجد حساب بهذا البريد. سجّل الدخول بدلاً من إنشاء حساب.",
+    errWeak: "كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل.",
+    resetTitle: "تعيين كلمة مرور جديدة",
+    resetSub: "اختر كلمة مرور جديدة لحسابك في وصل شات.",
+    newPassword: "كلمة المرور الجديدة", confirmPassword: "تأكيد كلمة المرور",
+    resetSave: "حفظ كلمة المرور", resetDone: "تم تعيين كلمة المرور. يمكنك الآن استخدام حسابك.",
+    resetMismatch: "كلمتا المرور غير متطابقتين.",
+    resetExpired: "رابط الاسترجاع منتهٍ أو غير صالح. اطلب رابطاً جديداً من صفحة الدخول.",
+    goAccount: "الذهاب إلى حسابي",
   },
   en: {
     login: "Sign in", register: "Create account", account: "My account",
@@ -37,13 +50,25 @@ const t = {
     magicNeedEmail: "Enter your email first to receive a sign-in link.",
     forgot: "Forgot your password?", recoverSent: "If the account exists, a recovery link was sent to your email.",
     noAccount: "No account yet?", haveAccount: "Already have an account?",
-    checkMail: "Check your email to confirm the account, then sign in.",
+    checkMail: "Your account was created. Sign in now with the same email and password.",
     notConfigured: "Accounts are being set up on this deployment. Use the web app or the app for now.",
     signedInAs: "Signed in as", session: "Session active", logout: "Sign out",
     web: "Open web app", download: "Download the app", loading: "Checking…",
     needLogin: "Sign in to view your account.", err: "Could not complete the request. Check your details and try again.",
     developer: "Developer", devSub: "CTO.DRS — follow and contact the developer on his official accounts.",
     whatsapp: "WhatsApp Business", website: "Official website",
+    errBadCreds: "Incorrect email or password.",
+    errRate: "Too many attempts. Wait a moment and try again.",
+    errNetwork: "Could not reach the server. Check your connection and try again.",
+    errExists: "An account with this email already exists. Sign in instead.",
+    errWeak: "Weak password. Use at least 8 characters.",
+    resetTitle: "Set a new password",
+    resetSub: "Choose a new password for your Wasl Chat account.",
+    newPassword: "New password", confirmPassword: "Confirm password",
+    resetSave: "Save password", resetDone: "Password updated. You can now use your account.",
+    resetMismatch: "Passwords do not match.",
+    resetExpired: "This recovery link is expired or invalid. Request a new one from the sign-in page.",
+    goAccount: "Go to my account",
   },
 };
 
@@ -51,7 +76,7 @@ function Shell({ locale, title, children }: { locale: Locale; title: string; chi
   const s = t[locale];
   return (
     <SiteChrome locale={locale}>
-      <main className="mx-auto w-full max-w-md flex-1 px-4 py-14">
+      <main id="main" className="mx-auto w-full max-w-md flex-1 px-4 py-14">
         <div className="wasl-ring rounded-[26px] border border-white/10 bg-background/60 p-6 shadow-[0_24px_60px_-24px_rgba(20,184,166,0.5)] backdrop-blur-xl sm:p-8">
           <h1 className="text-3xl font-extrabold tracking-tight">{title}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{s.sub}</p>
@@ -65,6 +90,18 @@ function Shell({ locale, title, children }: { locale: Locale; title: string; chi
 const inputCls = "mt-1.5 h-12 w-full rounded-2xl border border-border/70 bg-muted/50 px-4 text-base outline-none transition-all focus:border-teal-500/60 focus:bg-background focus:shadow-[0_0_0_4px_rgba(20,184,166,0.15)]";
 const primaryCls = "wasl-grad wasl-shine flex h-12 w-full items-center justify-center rounded-full text-base font-bold text-white shadow-lg shadow-teal-500/35 transition-transform hover:scale-[1.02] active:scale-95 disabled:opacity-60";
 const ghostCls = "flex h-12 w-full items-center justify-center rounded-full border text-base font-semibold transition-colors hover:border-teal-500/50 hover:text-teal-600 dark:hover:text-teal-300 disabled:opacity-60";
+
+type AuthErr = Error & { status?: number; code?: string };
+function authErrorMessage(e: unknown, s: (typeof t)["ar"]): string {
+  const err = e as AuthErr;
+  const m = (err?.message || "").toLowerCase();
+  if (err?.status === 429 || m.includes("rate")) return s.errRate;
+  if (m.includes("invalid login") || m.includes("invalid credentials")) return s.errBadCreds;
+  if (m.includes("already registered") || m.includes("already exists") || err?.code === "user_already_exists") return s.errExists;
+  if (m.includes("password") && (m.includes("weak") || m.includes("short") || m.includes("least"))) return s.errWeak;
+  if (e instanceof TypeError || m.includes("fetch") || m.includes("network")) return s.errNetwork;
+  return s.err;
+}
 
 const providerIconProps = {
   viewBox: "0 0 24 24", "aria-hidden": true, className: "size-5 shrink-0",
@@ -101,15 +138,20 @@ function AuthForm({ locale, mode }: { locale: Locale; mode: "login" | "register"
         await signIn(email.trim(), password);
         window.location.href = `${base}/account`;
       } else {
-        await signUp(email.trim(), password, redirect);
+        const res = await signUp(email.trim(), password, redirect);
+        if (res?.access_token) {
+          // Email confirmation is off: the account is live immediately.
+          window.location.href = `${base}/account`;
+          return;
+        }
         setMsg(s.checkMail);
       }
-    } catch { setMsg(s.err); } finally { setBusy(false); }
+    } catch (e) { setMsg(authErrorMessage(e, s)); } finally { setBusy(false); }
   }
   async function forgot() {
     if (!email.trim()) { setMsg(s.email); return; }
     setBusy(true);
-    try { await recover(email.trim(), `${window.location.origin}${base}/login`); setMsg(s.recoverSent); }
+    try { await recover(email.trim(), `${window.location.origin}${base}/reset-password`); setMsg(s.recoverSent); }
     catch { setMsg(s.recoverSent); } finally { setBusy(false); }
   }
   async function sendMagic() {
@@ -118,7 +160,7 @@ function AuthForm({ locale, mode }: { locale: Locale; mode: "login" | "register"
     try {
       await magicLink(email.trim(), `${window.location.origin}${base}/account`);
       setMsg(s.magicSent);
-    } catch { setMsg(s.err); } finally { setBusy(false); }
+    } catch (e) { setMsg(authErrorMessage(e, s)); } finally { setBusy(false); }
   }
 
   if (!supabaseConfigured) {
@@ -138,7 +180,7 @@ function AuthForm({ locale, mode }: { locale: Locale; mode: "login" | "register"
             onChange={(e) => setEmail(e.target.value)} className={inputCls} />
         </label>
         <label className="text-sm font-medium">{s.password}
-          <input type="password" required minLength={6}
+          <input type="password" required minLength={mode === "register" ? 8 : 6}
             autoComplete={mode === "login" ? "current-password" : "new-password"}
             value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} />
         </label>
@@ -188,6 +230,74 @@ function AuthForm({ locale, mode }: { locale: Locale; mode: "login" | "register"
 
 export function LoginPage({ locale }: { locale: Locale }) { return <AuthForm locale={locale} mode="login" />; }
 export function RegisterPage({ locale }: { locale: Locale }) { return <AuthForm locale={locale} mode="register" />; }
+
+export function ResetPasswordPage({ locale }: { locale: Locale }) {
+  const s = t[locale]; const base = locale === "ar" ? "" : "/en";
+  const [pw, setPw] = useState(""); const [pw2, setPw2] = useState("");
+  const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState<"loading" | "ok" | "expired">("loading");
+  const [done, setDone] = useState(false);
+  const [token, setToken] = useState("");
+
+  useEffect(() => {
+    (async () => {
+      const recovery = isRecoveryHash();
+      const sess = captureHashSession() ?? (await validSession());
+      if (sess?.access_token && (recovery || sess)) {
+        setToken(sess.access_token); setReady("ok");
+      } else setReady("expired");
+    })();
+  }, []);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault(); setMsg("");
+    if (pw !== pw2) { setMsg(s.resetMismatch); return; }
+    setBusy(true);
+    try {
+      await updatePassword(token, pw);
+      setDone(true); setMsg(s.resetDone);
+    } catch (err) { setMsg(authErrorMessage(err, s)); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <SiteChrome locale={locale}>
+      <main id="main" className="mx-auto w-full max-w-md flex-1 px-4 py-14">
+        <div className="wasl-ring rounded-[26px] border border-white/10 bg-background/60 p-6 shadow-[0_24px_60px_-24px_rgba(20,184,166,0.5)] backdrop-blur-xl sm:p-8">
+          <h1 className="text-3xl font-extrabold tracking-tight">{s.resetTitle}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{s.resetSub}</p>
+          {ready === "loading" && <p className="mt-6 text-sm text-muted-foreground">{s.loading}</p>}
+          {ready === "expired" && (
+            <>
+              <p className="mt-6 rounded-2xl border border-teal-500/30 bg-teal-500/10 p-4 text-sm">{s.resetExpired}</p>
+              <a href={`${base}/login`} className={`${primaryCls} mt-4`}>{s.login}</a>
+            </>
+          )}
+          {ready === "ok" && !done && (
+            <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
+              <label className="text-sm font-medium">{s.newPassword}
+                <input type="password" required minLength={8} autoComplete="new-password"
+                  value={pw} onChange={(e) => setPw(e.target.value)} className={inputCls} />
+              </label>
+              <label className="text-sm font-medium">{s.confirmPassword}
+                <input type="password" required minLength={8} autoComplete="new-password"
+                  value={pw2} onChange={(e) => setPw2(e.target.value)} className={inputCls} />
+              </label>
+              {msg && <p role="status" className="rounded-2xl border border-teal-500/30 bg-teal-500/10 p-3 text-sm">{msg}</p>}
+              <button type="submit" disabled={busy} className={primaryCls}>{s.resetSave}</button>
+            </form>
+          )}
+          {done && (
+            <>
+              <p role="status" className="mt-6 rounded-2xl border border-teal-500/30 bg-teal-500/10 p-4 text-sm">{msg}</p>
+              <a href={`${base}/account`} className={`${primaryCls} mt-4`}>{s.goAccount}</a>
+            </>
+          )}
+        </div>
+      </main>
+    </SiteChrome>
+  );
+}
 
 const devIconProps = {
   viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8,
@@ -244,7 +354,7 @@ export function AccountPage({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     (async () => {
-      const sess = captureHashSession() ?? loadSession();
+      const sess = await validSession();
       if (!sess || !supabaseConfigured) { setState("out"); return; }
       try {
         const user = await getUser(sess.access_token);
