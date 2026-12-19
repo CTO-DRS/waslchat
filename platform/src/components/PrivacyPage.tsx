@@ -20,7 +20,7 @@ export default function PrivacyPage({ locale }: { locale: Locale }) {
             <p className="mx-auto mt-5 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
               {ar ? "خلاصة أمينة؛ النص الكامل المعتمد على موقعنا الرسمي هو المرجع." : "A faithful summary; the full approved text on our official site governs."}
             </p>
-            <a href={PRIVACY_URL} className="mt-8 inline-flex h-12 items-center rounded-full bg-gradient-to-r from-teal-500 to-cyan-500 px-7 text-base font-semibold text-white shadow-lg shadow-teal-500/25 transition-all hover:from-teal-400 hover:to-cyan-400">{ar ? "النص الكامل المعتمد" : "Full approved text"}</a>
+            <span className="mt-8 flex flex-wrap justify-center gap-3"><a href={ar ? "/security" : "/en/security"} className="inline-flex h-12 items-center rounded-full border border-teal-500/40 px-7 text-base font-semibold text-teal-700 transition-colors hover:bg-teal-500/10 dark:text-teal-300">{ar ? "الأمان والثقة" : "Security & Trust"}</a><a href={PRIVACY_URL} className="inline-flex h-12 items-center rounded-full bg-gradient-to-r from-teal-500 to-cyan-500 px-7 text-base font-semibold text-white shadow-lg shadow-teal-500/25 transition-all hover:from-teal-400 hover:to-cyan-400">{ar ? "النص الكامل المعتمد" : "Full approved text"}</a></span>
           </div>
         </section>
         <section data-reveal className="mx-auto max-w-3xl px-4 pb-20">
