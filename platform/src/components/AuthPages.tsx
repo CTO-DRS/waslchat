@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { SiteChrome, type Locale } from "@/components/SiteChrome";
 import {
   supabaseConfigured, signIn, signUp, recover, getUser, signOut,
-  googleUrl, captureHashSession, loadSession, type Session,
+  googleUrl, githubUrl, magicLink, captureHashSession, loadSession, type Session,
 } from "@/lib/supabase";
 
 const t = {
@@ -12,6 +12,10 @@ const t = {
     sub: "نفس حسابك في تطبيق وصل شات، بلا حسابات منفصلة.",
     email: "البريد الإلكتروني", password: "كلمة المرور",
     signin: "دخول", signup: "إنشاء الحساب", google: "المتابعة عبر Google",
+    github: "المتابعة عبر GitHub", or: "أو",
+    magic: "الدخول برابط سحري عبر البريد", magicSend: "أرسل رابط الدخول",
+    magicSent: "أرسلنا رابط دخول إلى بريدك. افتحه من نفس الجهاز لإتمام الدخول، وتحقق من مجلد الرسائل غير المرغوبة إن لم يصلك.",
+    magicNeedEmail: "أدخل بريدك الإلكتروني أولاً لإرسال رابط الدخول.",
     forgot: "نسيت كلمة المرور؟", recoverSent: "أرسلنا رابط استرجاع إلى بريدك إن كان الحساب موجوداً.",
     noAccount: "ليس لديك حساب؟", haveAccount: "لديك حساب؟",
     checkMail: "تحقق من بريدك لتأكيد الحساب، ثم سجّل الدخول.",
@@ -27,6 +31,10 @@ const t = {
     sub: "The same account as the Wasl Chat app — no separate accounts.",
     email: "Email", password: "Password",
     signin: "Sign in", signup: "Create account", google: "Continue with Google",
+    github: "Continue with GitHub", or: "or",
+    magic: "Sign in with a magic email link", magicSend: "Send sign-in link",
+    magicSent: "We sent a sign-in link to your email. Open it on this device to finish signing in, and check spam if it does not arrive.",
+    magicNeedEmail: "Enter your email first to receive a sign-in link.",
     forgot: "Forgot your password?", recoverSent: "If the account exists, a recovery link was sent to your email.",
     noAccount: "No account yet?", haveAccount: "Already have an account?",
     checkMail: "Check your email to confirm the account, then sign in.",
@@ -58,10 +66,32 @@ const inputCls = "mt-1.5 h-12 w-full rounded-2xl border border-border/70 bg-mute
 const primaryCls = "wasl-grad wasl-shine flex h-12 w-full items-center justify-center rounded-full text-base font-bold text-white shadow-lg shadow-teal-500/35 transition-transform hover:scale-[1.02] active:scale-95 disabled:opacity-60";
 const ghostCls = "flex h-12 w-full items-center justify-center rounded-full border text-base font-semibold transition-colors hover:border-teal-500/50 hover:text-teal-600 dark:hover:text-teal-300 disabled:opacity-60";
 
+const providerIconProps = {
+  viewBox: "0 0 24 24", "aria-hidden": true, className: "size-5 shrink-0",
+};
+function GoogleIcon() {
+  return (
+    <svg {...providerIconProps}>
+      <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.2-2.1 3.7-5.1 3.7-8.8Z" />
+      <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5l-3.9 3C3.3 21.3 7.3 24 12 24Z" />
+      <path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-3.9-3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l3.9-3Z" />
+      <path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l3.9 3c.9-2.8 3.6-4.9 6.8-4.9Z" />
+    </svg>
+  );
+}
+function GitHubIcon() {
+  return (
+    <svg {...providerIconProps} fill="currentColor">
+      <path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.1v2.9c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5Z" />
+    </svg>
+  );
+}
+
 function AuthForm({ locale, mode }: { locale: Locale; mode: "login" | "register" }) {
   const s = t[locale]; const base = locale === "ar" ? "" : "/en";
   const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
+  const [magicOpen, setMagicOpen] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setMsg("");
@@ -81,6 +111,14 @@ function AuthForm({ locale, mode }: { locale: Locale; mode: "login" | "register"
     setBusy(true);
     try { await recover(email.trim(), `${window.location.origin}${base}/login`); setMsg(s.recoverSent); }
     catch { setMsg(s.recoverSent); } finally { setBusy(false); }
+  }
+  async function sendMagic() {
+    if (!email.trim()) { setMsg(s.magicNeedEmail); return; }
+    setBusy(true); setMsg("");
+    try {
+      await magicLink(email.trim(), `${window.location.origin}${base}/account`);
+      setMsg(s.magicSent);
+    } catch { setMsg(s.err); } finally { setBusy(false); }
   }
 
   if (!supabaseConfigured) {
@@ -106,10 +144,33 @@ function AuthForm({ locale, mode }: { locale: Locale; mode: "login" | "register"
         </label>
         {msg && <p role="status" className="rounded-2xl border border-teal-500/30 bg-teal-500/10 p-3 text-sm">{msg}</p>}
         <button type="submit" disabled={busy} className={primaryCls}>{mode === "login" ? s.signin : s.signup}</button>
-        <button type="button" disabled={busy} className={ghostCls}
+        <div className="flex items-center gap-3 text-xs text-muted-foreground" aria-hidden>
+          <span className="h-px flex-1 bg-border/70" />{s.or}<span className="h-px flex-1 bg-border/70" />
+        </div>
+        <button type="button" disabled={busy} className={`${ghostCls} gap-2.5`}
           onClick={() => { window.location.href = googleUrl(`${window.location.origin}${base}/account`); }}>
-          {s.google}
+          <GoogleIcon />{s.google}
         </button>
+        <button type="button" disabled={busy} className={`${ghostCls} gap-2.5`}
+          onClick={() => { window.location.href = githubUrl(`${window.location.origin}${base}/account`); }}>
+          <GitHubIcon />{s.github}
+        </button>
+        {!magicOpen ? (
+          <button type="button" disabled={busy} aria-expanded={false}
+            onClick={() => setMagicOpen(true)}
+            className="min-h-12 text-sm font-semibold text-teal-600 underline-offset-4 hover:underline dark:text-teal-300">
+            {s.magic}
+          </button>
+        ) : (
+          <div className="rounded-2xl border border-teal-500/30 bg-teal-500/5 p-4">
+            <p className="text-sm font-semibold">{s.magic}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{s.magicNeedEmail}</p>
+            <button type="button" disabled={busy} onClick={sendMagic}
+              className={`${primaryCls} mt-3`}>
+              {s.magicSend}
+            </button>
+          </div>
+        )}
         {mode === "login" && (
           <button type="button" onClick={forgot} className="min-h-12 text-sm font-medium text-teal-600 underline-offset-4 hover:underline dark:text-teal-300">{s.forgot}</button>
         )}

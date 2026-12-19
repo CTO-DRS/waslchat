@@ -85,6 +85,20 @@ export async function signOut(token?: string) {
   try { if (token) await authFetch("/logout", { method: "POST" }, token); } catch {}
   saveSession(null);
 }
+export function oauthUrl(provider: "google" | "github", redirectTo: string): string {
+  return `${URL_}/auth/v1/authorize?provider=${provider}&redirect_to=${encodeURIComponent(redirectTo)}`;
+}
 export function googleUrl(redirectTo: string): string {
-  return `${URL_}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
+  return oauthUrl("google", redirectTo);
+}
+export function githubUrl(redirectTo: string): string {
+  return oauthUrl("github", redirectTo);
+}
+// Magic link (email OTP): Supabase emails a sign-in link that returns
+// session tokens in the URL hash, captured by captureHashSession().
+export async function magicLink(email: string, redirectTo: string) {
+  return authFetch(`/otp?redirect_to=${encodeURIComponent(redirectTo)}`, {
+    method: "POST",
+    body: JSON.stringify({ email, create_user: true }),
+  });
 }
