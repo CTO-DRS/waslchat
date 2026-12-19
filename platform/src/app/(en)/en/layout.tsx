@@ -8,6 +8,13 @@ import "../../globals.css";
 export const metadata: Metadata = {
   title: "Wasl Chat · Connect without limits, in complete privacy",
   description: "Wasl Chat is a free Arabic-first messaging app: encrypted private chats, groups, communities, channels, and a smart assistant.",
+  applicationName: "Wasl Chat",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/icon.svg"],
+    apple: [{ url: "/icon.svg", type: "image/svg+xml" }],
+  },
   alternates: { languages: { ar: "/", en: "/en" } },
   openGraph: { title: "Wasl Chat · Connect without limits, in complete privacy", description: "Wasl Chat is a free Arabic-first messaging app: encrypted private chats, groups, communities, channels, and a smart assistant.", type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },
