@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { SiteChrome, ZapIcon, type Locale } from "./SiteChrome";
-import { APK_DOWNLOAD_URL, APP_VERSION, APK_SIZE, WEB_APP_URL } from "@/lib/site";
+import { APK_DOWNLOAD_URL, APP_VERSION, APK_SIZE, WEB_APP_URL, HERO_IMAGE_URL, SECURITY_IMAGE_URL } from "@/lib/site";
 
 type Cat = "all" | "privacy" | "social" | "ai" | "organize" | "calls";
 const CATS: { id: Cat; ar: string; en: string }[] = [
@@ -13,19 +13,36 @@ const CATS: { id: Cat; ar: string; en: string }[] = [
   { id: "calls", ar: "مكالمات", en: "Calls" },
 ];
 const FEATURES: { cat: Exclude<Cat,"all">; hue: number; ar: [string,string]; en: [string,string]; tags: string[] }[] = [
-  { cat:"privacy", hue:300, ar:["تشفير طرفي افتراضي","محادثات خاصة مشفّرة من طرف لطرف بمفاتيح على جهازك، ورمز أمان من 60 رقماً للتحقق."], en:["End-to-end encryption by default","Private chats encrypted end to end with keys on your device, and a 60-digit safety number."], tags:["privacy","e2ee","arabic"] },
-  { cat:"privacy", hue:160, ar:["رسائل مختفية وعرض مرة واحدة","مؤقّت اختفاء، عرض مرة واحدة، وحماية لقطة الشاشة للمحتوى الحساس."], en:["Disappearing & view-once","Disappearing timers, view-once media, and screenshot protection for sensitive content."], tags:["privacy","disappearing"] },
-  { cat:"social", hue:200, ar:["مجتمعات وقنوات عامة","مجتمعات وقنوات عربية تكتشفها وتتابعها، ببحث عربي ذكي يفهم «ال» التعريف."], en:["Communities & public channels","Discover and follow Arabic communities and channels, with smart Arabic search."], tags:["social","channels"] },
-  { cat:"social", hue:20, ar:["مجموعات وحالات","مجموعات، حالات بشريط طيفي، وردود فورية على الحالات."], en:["Groups & statuses","Groups, a spectrum status strip, and instant status replies."], tags:["social","groups"] },
-  { cat:"ai", hue:270, ar:["وصل AI يفهمك","تلخيص ما فاتك، ردود مقترحة تملأ حقل الكتابة ولا تُرسل، وترجمة بموافقتك الصريحة."], en:["Wasl AI understands you","Catch-up summaries, suggested replies that fill the box and never send, translation with explicit consent."], tags:["ai","arabic"] },
-  { cat:"organize", hue:120, ar:["بحث دلالي ووسائط","بحث محلي في رسائلك ووسائطك بفلاتر وتظليل، دون أن يغادر المحتوى جهازك."], en:["Semantic & media search","Local search across messages and media with filters and highlighting, on-device only."], tags:["search","organize"] },
-  { cat:"organize", hue:45, ar:["تذكيرات وجدولة","ذكّرني بهذه الرسالة، رسائل مجدولة ومسودات، ومجلدات محادثات."], en:["Reminders & scheduling","Remind me about this message, scheduled messages, drafts, and chat folders."], tags:["organize","reminders"] },
-  { cat:"calls", hue:340, ar:["مكالمات وغرف صوتية","مكالمات صوت ومرئية وغرف صوتية بمشاركة شاشة وكتم ضوضاء."], en:["Calls & voice rooms","Voice and video calls and voice rooms with screen sharing and noise suppression."], tags:["calls","voice"] },
+  { cat:"privacy", hue:174, ar:["تشفير طرفي افتراضي","محادثات خاصة مشفّرة من طرف لطرف بمفاتيح على جهازك، ورمز أمان من 60 رقماً للتحقق."], en:["End-to-end encryption by default","Private chats encrypted end to end with keys on your device, and a 60-digit safety number."], tags:["privacy","e2ee","arabic"] },
+  { cat:"privacy", hue:190, ar:["رسائل مختفية وعرض مرة واحدة","مؤقّت اختفاء، عرض مرة واحدة، وحماية لقطة الشاشة للمحتوى الحساس."], en:["Disappearing & view-once","Disappearing timers, view-once media, and screenshot protection for sensitive content."], tags:["privacy","disappearing"] },
+  { cat:"social", hue:1652, ar:["مجتمعات وقنوات عامة","مجتمعات وقنوات عربية تكتشفها وتتابعها، ببحث عربي ذكي يفهم «ال» التعريف."], en:["Communities & public channels","Discover and follow Arabic communities and channels, with smart Arabic search."], tags:["social","channels"] },
+  { cat:"social", hue:165, ar:["مجموعات وحالات","مجموعات، حالات بشريط طيفي، وردود فورية على الحالات."], en:["Groups & statuses","Groups, a spectrum status strip, and instant status replies."], tags:["social","groups"] },
+  { cat:"ai", hue:185, ar:["وصل AI يفهمك","تلخيص ما فاتك، ردود مقترحة تملأ حقل الكتابة ولا تُرسل، وترجمة بموافقتك الصريحة."], en:["Wasl AI understands you","Catch-up summaries, suggested replies that fill the box and never send, translation with explicit consent."], tags:["ai","arabic"] },
+  { cat:"organize", hue:195, ar:["بحث دلالي ووسائط","بحث محلي في رسائلك ووسائطك بفلاتر وتظليل، دون أن يغادر المحتوى جهازك."], en:["Semantic & media search","Local search across messages and media with filters and highlighting, on-device only."], tags:["search","organize"] },
+  { cat:"organize", hue:170, ar:["تذكيرات وجدولة","ذكّرني بهذه الرسالة، رسائل مجدولة ومسودات، ومجلدات محادثات."], en:["Reminders & scheduling","Remind me about this message, scheduled messages, drafts, and chat folders."], tags:["organize","reminders"] },
+  { cat:"calls", hue:208, ar:["مكالمات وغرف صوتية","مكالمات صوت ومرئية وغرف صوتية بمشاركة شاشة وكتم ضوضاء."], en:["Calls & voice rooms","Voice and video calls and voice rooms with screen sharing and noise suppression."], tags:["calls","voice"] },
 ];
 const FAQ = {
   ar: [["هل وصل شات مجاني؟","نعم، مجاني بالكامل وبلا إعلانات."],["هل محادثاتي مشفّرة؟","المحادثات الخاصة مشفّرة من طرف لطرف افتراضياً. القنوات العامة ليست مشفّرة طرفياً بطبيعتها."],["كيف أثبّت التطبيق؟","حمّل wasl_chat.apk من زر التحميل واسمح بالتثبيت من مصدر غير معروف عند الطلب."],["هل توجد نسخة آيفون؟","قريباً. نسخة الويب متاحة الآن من المتصفح."]],
   en: [["Is Wasl Chat free?","Yes, completely free with no ads."],["Are my chats encrypted?","Private chats are end-to-end encrypted by default. Public channels are not, by nature."],["How do I install it?","Download wasl_chat.apk and allow installation from unknown sources when asked."],["Is there an iPhone version?","Coming soon. The web version works in your browser now."]],
 };
+
+function FeatureImage({ src, alt, hue, pos }: { src: string; alt: string; hue: number; pos: string }) {
+  const [ok, setOk] = useState(true);
+  return (
+    <div className="relative aspect-video w-full overflow-hidden border-b border-border" style={{ background: `linear-gradient(135deg, hsl(${hue} 70% 18%), hsl(${hue + 40} 65% 8%))` }}>
+      <span aria-hidden="true" className="absolute inset-0 grid place-items-center">
+        <span className="wasl-grad grid size-16 place-items-center rounded-2xl text-white shadow-lg shadow-teal-500/30"><ZapIcon className="size-7" /></span>
+      </span>
+      {ok && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setOk(false)}
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" style={{ objectPosition: pos }} />
+      )}
+      <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-teal-950/55 via-transparent to-cyan-500/10" />
+    </div>
+  );
+}
 export default function HomePage({ locale }: { locale: Locale }) {
   const ar = locale === "ar";
   const [query, setQuery] = useState("");
@@ -39,7 +56,7 @@ export default function HomePage({ locale }: { locale: Locale }) {
     : [["Encryption","256-bit"],["Safety number","60 digits"],["Ads","Zero"]];
   return (
     <SiteChrome locale={locale} query={query} onQuery={setQuery}>
-      <div className="sticky top-16 z-30 border-b bg-background/80 backdrop-blur-md">
+      <div className="sticky top-[92px] z-30 border-b bg-background/80 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4">
           <nav className="no-scrollbar flex items-center gap-2 overflow-x-auto py-2.5" aria-label={ar ? "تصفية المميزات" : "Filter features"}>
             {CATS.map((c) => {
@@ -47,7 +64,7 @@ export default function HomePage({ locale }: { locale: Locale }) {
               const count = c.id === "all" ? FEATURES.length : FEATURES.filter((f) => f.cat === c.id).length;
               return (
                 <button key={c.id} type="button" aria-pressed={active} onClick={() => setCat(c.id)}
-                  className={`flex h-12 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium whitespace-nowrap transition-all duration-200 ${active ? "border-transparent bg-gradient-to-r from-fuchsia-500 to-rose-500 text-white shadow-md shadow-fuchsia-500/25" : "border-border/70 bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+                  className={`flex h-12 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium whitespace-nowrap transition-all duration-200 ${active ? "border-transparent bg-gradient-to-r from-teal-500 to-cyan-500 text-white shadow-md shadow-teal-500/25" : "border-border/70 bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
                   {ar ? c.ar : c.en}
                   <span className={`rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums ${active ? "bg-white/25 text-white" : "bg-foreground/10 text-foreground/70"}`}>{count}</span>
                 </button>
@@ -60,7 +77,7 @@ export default function HomePage({ locale }: { locale: Locale }) {
         <section className="relative overflow-hidden">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0"><div className="fx-blob fx-blob--a" /><div className="fx-blob fx-blob--b" /></div>
           <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-14 text-center sm:pb-16 sm:pt-20">
-            <span className="inline-flex items-center gap-2 rounded-full border border-fuchsia-500/30 bg-fuchsia-500/10 px-3.5 py-1.5 text-xs font-medium text-fuchsia-700 dark:text-fuchsia-400">
+            <span className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-3.5 py-1.5 text-xs font-medium text-teal-700 dark:text-teal-300">
               ✦ {ar ? `تطبيق مراسلة عربي مجاني · الإصدار ${APP_VERSION}` : `Free Arabic-first messaging · v${APP_VERSION}`}
             </span>
             <h1 className="mx-auto mt-6 max-w-3xl text-balance text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
@@ -70,7 +87,7 @@ export default function HomePage({ locale }: { locale: Locale }) {
               {ar ? "محادثات خاصة مشفّرة من طرف لطرف، مجموعات ومجتمعات وقنوات، ومساعد ذكي يفهمك — في تطبيق عربي أولاً بلا إعلانات." : "End-to-end encrypted private chats, groups, communities and channels, and a smart assistant that understands you — Arabic-first, with no ads."}
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <a href={APK_DOWNLOAD_URL} className="inline-flex h-12 items-center gap-2 rounded-full border-0 bg-gradient-to-r from-fuchsia-500 to-rose-500 px-7 text-base font-semibold text-white shadow-lg shadow-fuchsia-500/25 transition-all hover:from-fuchsia-400 hover:to-rose-400 hover:shadow-fuchsia-500/40">
+              <a href={APK_DOWNLOAD_URL} className="inline-flex h-12 items-center gap-2 rounded-full border-0 bg-gradient-to-r from-teal-500 to-cyan-500 px-7 text-base font-semibold text-white shadow-lg shadow-teal-500/25 transition-all hover:from-teal-400 hover:to-cyan-400 hover:shadow-teal-500/40">
                 ↓ {ar ? "حمّل لأندرويد" : "Download for Android"}
               </a>
               <a href={WEB_APP_URL} className="inline-flex h-12 items-center gap-2 rounded-full border bg-background px-7 text-base font-medium hover:bg-accent">
@@ -86,10 +103,16 @@ export default function HomePage({ locale }: { locale: Locale }) {
                 </div>
               ))}
             </dl>
+            <div data-reveal className="wasl-ring relative mx-auto mt-12 max-w-4xl overflow-hidden rounded-[28px] border border-white/10 shadow-[0_30px_80px_-30px_rgba(20,184,166,0.55)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={HERO_IMAGE_URL} alt={ar ? "وصل شات على الهاتف" : "Wasl Chat on a phone"} loading="lazy" decoding="async" className="aspect-[16/8] w-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-teal-950/60 via-transparent to-transparent" />
+              <span className="absolute bottom-4 start-4 inline-flex items-center gap-2 rounded-full bg-black/55 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md"><span aria-hidden className="wasl-live-dot size-2 rounded-full bg-teal-300" />{ar ? "وصل شات · عربي أولاً" : "Wasl Chat · Arabic-first"}</span>
+            </div>
           </div>
         </section>
 
-        <section id="library" className="mx-auto max-w-7xl scroll-mt-32 px-4 pb-20">
+        <section data-reveal id="library" className="mx-auto max-w-7xl scroll-mt-40 px-4 pb-20">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-bold tracking-tight">{ar ? "المميزات" : "Features"}
               <span className="ms-2.5 align-middle text-sm font-normal tabular-nums text-muted-foreground">{shown.length}</span>
@@ -106,19 +129,17 @@ export default function HomePage({ locale }: { locale: Locale }) {
                 const [title, desc] = ar ? f.ar : f.en;
                 const fav = favs.has(i);
                 return (
-                  <article key={title} className="group overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-fuchsia-500/40 hover:shadow-[0_16px_40px_-16px_rgba(217,70,239,0.35)]">
+                  <article data-reveal key={title} className="group overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-500/40 hover:shadow-[0_16px_40px_-16px_rgba(20,184,166,0.35)]">
                     <div className="relative">
-                      <div className="grid aspect-video w-full place-items-center border-b border-border" style={{ background: `linear-gradient(135deg, hsl(${f.hue} 70% 18%), hsl(${f.hue + 40} 65% 8%))` }} aria-hidden="true">
-                        <span className="grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-fuchsia-500 via-rose-500 to-teal-400 text-white shadow-lg shadow-fuchsia-500/30"><ZapIcon className="size-7" /></span>
-                      </div>
+                      <FeatureImage src={f.cat === "privacy" ? SECURITY_IMAGE_URL : HERO_IMAGE_URL} alt={title} hue={f.hue} pos={["50% 30%","50% 65%","30% 50%","70% 40%"][i % 4]} />
                       <span className="absolute start-2 top-2 z-10 rounded-full border border-white/10 bg-black/70 px-2 py-0.5 text-[11px] font-medium text-zinc-200">{ar ? CATS.find((c) => c.id === f.cat)?.ar : CATS.find((c) => c.id === f.cat)?.en}</span>
                       <button type="button" aria-pressed={fav} aria-label={title} onClick={() => setFavs((p) => { const n = new Set(p); if (n.has(i)) n.delete(i); else n.add(i); return n; })}
-                        className="absolute end-2 top-2 z-10 grid size-12 place-items-center rounded-full border border-white/10 bg-black/70 text-zinc-300 transition-all hover:scale-110 hover:text-rose-400">
-                        <span className={fav ? "text-rose-500" : ""}>♥</span>
+                        className="absolute end-2 top-2 z-10 grid size-12 place-items-center rounded-full border border-white/10 bg-black/70 text-zinc-300 transition-all hover:scale-110 hover:text-teal-400">
+                        <span className={fav ? "text-teal-500" : ""}>♥</span>
                       </button>
                     </div>
                     <div className="space-y-2.5 p-4">
-                      <div className="flex items-center gap-3 rounded-2xl border border-border/70 bg-gradient-to-br from-fuchsia-500/10 via-transparent to-rose-500/10 p-2.5">
+                      <div className="flex items-center gap-3 rounded-2xl border border-border/70 bg-gradient-to-br from-teal-500/10 via-transparent to-cyan-500/10 p-2.5">
                         <span className="grid size-12 shrink-0 place-items-center rounded-xl text-xl font-extrabold text-white shadow-md" style={{ background: `linear-gradient(135deg, hsl(${f.hue} 70% 45%), hsl(${f.hue + 25} 65% 30%))` }}>{title.slice(0, 1)}</span>
                         <div className="min-w-0 flex-1">
                           <h3 className="truncate text-[15px] leading-tight font-bold tracking-tight">{title}</h3>
@@ -152,7 +173,7 @@ export default function HomePage({ locale }: { locale: Locale }) {
           </div>
           <div className="mt-10 flex flex-col items-center gap-3 rounded-2xl border bg-muted/30 p-8 text-center">
             <h2 className="text-2xl font-extrabold tracking-tight">{ar ? <>جاهز تتواصل <span className="fx-brand-gradient">بخصوصية؟</span></> : <>Ready to chat <span className="fx-brand-gradient">privately?</span></>}</h2>
-            <a href={APK_DOWNLOAD_URL} className="inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-fuchsia-500 to-rose-500 px-7 text-base font-semibold text-white shadow-lg shadow-fuchsia-500/25 transition-all hover:from-fuchsia-400 hover:to-rose-400">↓ {ar ? "حمّل وصل شات" : "Download Wasl Chat"}</a>
+            <a href={APK_DOWNLOAD_URL} className="inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-teal-500 to-cyan-500 px-7 text-base font-semibold text-white shadow-lg shadow-teal-500/25 transition-all hover:from-teal-400 hover:to-cyan-400">↓ {ar ? "حمّل وصل شات" : "Download Wasl Chat"}</a>
             <p className="text-xs text-muted-foreground" dir="ltr">wasl_chat.apk · {APP_VERSION} · {APK_SIZE}</p>
           </div>
         </section>

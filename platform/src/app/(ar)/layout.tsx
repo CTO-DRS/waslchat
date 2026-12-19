@@ -16,6 +16,7 @@ export const viewport: Viewport = { themeColor: "#0A0B0D" };
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="ar" dir="rtl">
+      <head><script dangerouslySetInnerHTML={{__html:"try{var t=localStorage.getItem('wasl-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}"}} /></head>
       <body className={`${geistSans.variable} ${geistMono.variable} ${arabicSans.variable} antialiased bg-background text-foreground`}>{children}</body>
     </html>
   );
