@@ -1,89 +1,162 @@
+"use client";
+import { useMemo, useState } from "react";
+import { SiteChrome, ZapIcon, type Locale } from "./SiteChrome";
+import { APK_DOWNLOAD_URL, APP_VERSION, APK_SIZE, WEB_APP_URL } from "@/lib/site";
 
-import { APK_DOWNLOAD_URL, APK_SIZE, APP_VERSION, WEB_APP_URL } from "@/lib/site";
-import { Footer, Header, Logo, type Locale } from "./SiteChrome";
-import { Reveal } from "./Interactive";
+type Cat = "all" | "privacy" | "social" | "ai" | "organize" | "calls";
+const CATS: { id: Cat; ar: string; en: string }[] = [
+  { id: "all", ar: "كل المميزات", en: "All features" },
+  { id: "privacy", ar: "الخصوصية", en: "Privacy" },
+  { id: "social", ar: "مجتمعات وقنوات", en: "Communities" },
+  { id: "ai", ar: "وصل AI", en: "Wasl AI" },
+  { id: "organize", ar: "تنظيم وبحث", en: "Organize" },
+  { id: "calls", ar: "مكالمات", en: "Calls" },
+];
+const FEATURES: { cat: Exclude<Cat,"all">; hue: number; ar: [string,string]; en: [string,string]; tags: string[] }[] = [
+  { cat:"privacy", hue:300, ar:["تشفير طرفي افتراضي","محادثات خاصة مشفّرة من طرف لطرف بمفاتيح على جهازك، ورمز أمان من 60 رقماً للتحقق."], en:["End-to-end encryption by default","Private chats encrypted end to end with keys on your device, and a 60-digit safety number."], tags:["privacy","e2ee","arabic"] },
+  { cat:"privacy", hue:160, ar:["رسائل مختفية وعرض مرة واحدة","مؤقّت اختفاء، عرض مرة واحدة، وحماية لقطة الشاشة للمحتوى الحساس."], en:["Disappearing & view-once","Disappearing timers, view-once media, and screenshot protection for sensitive content."], tags:["privacy","disappearing"] },
+  { cat:"social", hue:200, ar:["مجتمعات وقنوات عامة","مجتمعات وقنوات عربية تكتشفها وتتابعها، ببحث عربي ذكي يفهم «ال» التعريف."], en:["Communities & public channels","Discover and follow Arabic communities and channels, with smart Arabic search."], tags:["social","channels"] },
+  { cat:"social", hue:20, ar:["مجموعات وحالات","مجموعات، حالات بشريط طيفي، وردود فورية على الحالات."], en:["Groups & statuses","Groups, a spectrum status strip, and instant status replies."], tags:["social","groups"] },
+  { cat:"ai", hue:270, ar:["وصل AI يفهمك","تلخيص ما فاتك، ردود مقترحة تملأ حقل الكتابة ولا تُرسل، وترجمة بموافقتك الصريحة."], en:["Wasl AI understands you","Catch-up summaries, suggested replies that fill the box and never send, translation with explicit consent."], tags:["ai","arabic"] },
+  { cat:"organize", hue:120, ar:["بحث دلالي ووسائط","بحث محلي في رسائلك ووسائطك بفلاتر وتظليل، دون أن يغادر المحتوى جهازك."], en:["Semantic & media search","Local search across messages and media with filters and highlighting, on-device only."], tags:["search","organize"] },
+  { cat:"organize", hue:45, ar:["تذكيرات وجدولة","ذكّرني بهذه الرسالة، رسائل مجدولة ومسودات، ومجلدات محادثات."], en:["Reminders & scheduling","Remind me about this message, scheduled messages, drafts, and chat folders."], tags:["organize","reminders"] },
+  { cat:"calls", hue:340, ar:["مكالمات وغرف صوتية","مكالمات صوت ومرئية وغرف صوتية بمشاركة شاشة وكتم ضوضاء."], en:["Calls & voice rooms","Voice and video calls and voice rooms with screen sharing and noise suppression."], tags:["calls","voice"] },
+];
+const FAQ = {
+  ar: [["هل وصل شات مجاني؟","نعم، مجاني بالكامل وبلا إعلانات."],["هل محادثاتي مشفّرة؟","المحادثات الخاصة مشفّرة من طرف لطرف افتراضياً. القنوات العامة ليست مشفّرة طرفياً بطبيعتها."],["كيف أثبّت التطبيق؟","حمّل wasl_chat.apk من زر التحميل واسمح بالتثبيت من مصدر غير معروف عند الطلب."],["هل توجد نسخة آيفون؟","قريباً. نسخة الويب متاحة الآن من المتصفح."]],
+  en: [["Is Wasl Chat free?","Yes, completely free with no ads."],["Are my chats encrypted?","Private chats are end-to-end encrypted by default. Public channels are not, by nature."],["How do I install it?","Download wasl_chat.apk and allow installation from unknown sources when asked."],["Is there an iPhone version?","Coming soon. The web version works in your browser now."]],
+};
+export default function HomePage({ locale }: { locale: Locale }) {
+  const ar = locale === "ar";
+  const [query, setQuery] = useState("");
+  const [cat, setCat] = useState<Cat>("all");
+  const [favs, setFavs] = useState<Set<number>>(new Set());
+  const shown = useMemo(() => FEATURES.map((f,i)=>({f,i})).filter(({f}) =>
+    (cat === "all" || f.cat === cat) &&
+    (!query || (ar ? f.ar.join(" ") : f.en.join(" ")).toLowerCase().includes(query.toLowerCase()))), [cat, query, ar]);
+  const stats = ar
+    ? [["التشفير","256-بت"],["رمز الأمان","60 رقماً"],["إعلانات","صفر"]]
+    : [["Encryption","256-bit"],["Safety number","60 digits"],["Ads","Zero"]];
+  return (
+    <SiteChrome locale={locale} query={query} onQuery={setQuery}>
+      <div className="sticky top-16 z-30 border-b bg-background/80 backdrop-blur-md">
+        <div className="mx-auto max-w-7xl px-4">
+          <nav className="no-scrollbar flex items-center gap-2 overflow-x-auto py-2.5" aria-label={ar ? "تصفية المميزات" : "Filter features"}>
+            {CATS.map((c) => {
+              const active = cat === c.id;
+              const count = c.id === "all" ? FEATURES.length : FEATURES.filter((f) => f.cat === c.id).length;
+              return (
+                <button key={c.id} type="button" aria-pressed={active} onClick={() => setCat(c.id)}
+                  className={`flex h-12 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium whitespace-nowrap transition-all duration-200 ${active ? "border-transparent bg-gradient-to-r from-fuchsia-500 to-rose-500 text-white shadow-md shadow-fuchsia-500/25" : "border-border/70 bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+                  {ar ? c.ar : c.en}
+                  <span className={`rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums ${active ? "bg-white/25 text-white" : "bg-foreground/10 text-foreground/70"}`}>{count}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
+      <main id="main" className="flex-1 pb-24 md:pb-0">
+        <section className="relative overflow-hidden">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0"><div className="fx-blob fx-blob--a" /><div className="fx-blob fx-blob--b" /></div>
+          <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-14 text-center sm:pb-16 sm:pt-20">
+            <span className="inline-flex items-center gap-2 rounded-full border border-fuchsia-500/30 bg-fuchsia-500/10 px-3.5 py-1.5 text-xs font-medium text-fuchsia-700 dark:text-fuchsia-400">
+              ✦ {ar ? `تطبيق مراسلة عربي مجاني · الإصدار ${APP_VERSION}` : `Free Arabic-first messaging · v${APP_VERSION}`}
+            </span>
+            <h1 className="mx-auto mt-6 max-w-3xl text-balance text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
+              {ar ? <>تواصل بلا حدود، <span className="fx-brand-gradient whitespace-nowrap">بخصوصية تامة</span></> : <>Connect without limits, <span className="fx-brand-gradient whitespace-nowrap">in complete privacy</span></>}
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+              {ar ? "محادثات خاصة مشفّرة من طرف لطرف، مجموعات ومجتمعات وقنوات، ومساعد ذكي يفهمك — في تطبيق عربي أولاً بلا إعلانات." : "End-to-end encrypted private chats, groups, communities and channels, and a smart assistant that understands you — Arabic-first, with no ads."}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <a href={APK_DOWNLOAD_URL} className="inline-flex h-12 items-center gap-2 rounded-full border-0 bg-gradient-to-r from-fuchsia-500 to-rose-500 px-7 text-base font-semibold text-white shadow-lg shadow-fuchsia-500/25 transition-all hover:from-fuchsia-400 hover:to-rose-400 hover:shadow-fuchsia-500/40">
+                ↓ {ar ? "حمّل لأندرويد" : "Download for Android"}
+              </a>
+              <a href={WEB_APP_URL} className="inline-flex h-12 items-center gap-2 rounded-full border bg-background px-7 text-base font-medium hover:bg-accent">
+                {ar ? "استخدم نسخة الويب" : "Use the web app"}
+              </a>
+            </div>
+            <p className="mt-4 text-xs text-muted-foreground" dir="ltr">wasl_chat.apk · {APP_VERSION} · {APK_SIZE} · Android</p>
+            <dl className="mx-auto mt-12 grid max-w-xl grid-cols-3 divide-x divide-border rounded-2xl border bg-muted/30 py-5 backdrop-blur-sm rtl:divide-x-reverse">
+              {stats.map(([label, value]) => (
+                <div key={label} className="px-2 sm:px-4">
+                  <dt className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{label}</dt>
+                  <dd className="mt-1 text-xl font-extrabold tabular-nums sm:text-2xl">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
 
-const c={
-ar:{cat:"Social · مراسلة",title:"وصل شات",sub:"تواصل بلا حدود، بخصوصية تامة",
-desc:"محادثات خاصة مشفّرة من طرف لطرف، مجموعات ومجتمعات وقنوات، ومساعد ذكي يفهمك — في تطبيق عربي أولاً من عائلة CTO-DRS، مجاني وبلا إعلانات وبلا بيع بيانات.",
-dl:"حمّل لأندرويد",web:"استخدم نسخة الويب",tags:["chat","arabic","privacy","ai"],
-stats:[["256-بت","تشفير AES-GCM للمحادثات الخاصة"],["60 رقماً","رمز أمان للتحقق من الطرف الآخر"],["48 ساعة","مهلة تعديل رسائلك بعد إرسالها"],["صفر","إعلانات وبيع بيانات"]],
-featT:"المميزات",featS:"كل ما تحتاجه، في تطبيق واحد",
-features:[["🔐","محادثات خاصة مشفّرة","تشفير طرفي تلقائي، ومفتاحك يبقى على جهازك فقط."],["👥","مجموعات بإدارة كاملة","صلاحيات ومشرفون وروابط دعوة وتحكم دقيق."],["🌐","مجتمعات وقنوات","مجتمعات بغرف متعددة، وقنوات عامة للإعلانات والمتابعين."],["🤖","وصل AI","تلخيص وترجمة وردود مقترحة، بموافقتك قبل أي إرسال."],["🖼️","صور وفيديو وملفات","حتى 24 ميغابايت للملف، ورسائل صوتية واضحة."],["⏳","رسائل مختفية","تختفي بعد يوم أو أسبوع أو 90 يوماً، على طريقتك."],["✏️","تفاعل ورد وتعديل","ردود دقيقة، تفاعلات، تعديل خلال 48 ساعة، وحذف للجميع."],["📌","تنظيم ذكي","تثبيت وكتم وأرشفة وبحث ونجوم وإعادة توجيه."]],
-aiT:"وصل AI",aiD:"مساعد ذكي داخل محادثاتك: يلخّص ما فاتك، يترجم، ويقترح الردود — ولا يرسل أي نص إلى السحابة إلا بموافقتك الصريحة.",
-cmpT:"لماذا وصل شات؟",cmp:[["وصل شات","تشفير طرفي افتراضياً، عربي أولاً، مساعد ذكي، بلا إعلانات"],["واتساب","تشفير طرفي، لكن إعلانات وبيانات وصفية لدى Meta"],["تيليجرام","التشفير الطرفي للمحادثات السرية فقط"],["سيجنال","خصوصية ممتازة، بلا مجتمعات وقنوات عربية غنية"]],
-stepsT:"ابدأ في دقيقة",steps:["حمّل ملف APK من الزر أعلاه","اسمح بالتثبيت من مصدر موثوق عند الطلب","افتح التطبيق وأنشئ حسابك","ابدأ محادثتك الأولى المشفّرة"],
-faqT:"أسئلة شائعة",faqs:[["هل وصل شات مجاني؟","نعم، مجاني بالكامل وبلا إعلانات وبلا بيع بيانات."],["هل محادثاتي مشفّرة؟","المحادثات الخاصة والمجموعات الخاصة مشفّرة من طرف لطرف؛ القنوات والمجتمعات العامة ليست كذلك، ونوضح ذلك داخل التطبيق."],["هل توجد نسخة آيفون؟","نسخة آيفون قيد التطوير، ونسخة الويب متاحة الآن."],["من يطوّر وصل شات؟","CTO-DRS، ضمن عائلة تطبيقات cto-drs.com."]],
-ctaT:"جاهز تتواصل بخصوصية؟",ctaD:"حمّل وصل شات الآن وابدأ أول محادثة مشفّرة."},
-en:{cat:"Social · Messaging",title:"Wasl Chat",sub:"Connect without limits, in complete privacy",
-desc:"End-to-end encrypted private chats, groups, communities and channels, and a smart assistant that understands you — Arabic-first, by CTO-DRS, free with no ads and no data selling.",
-dl:"Download for Android",web:"Use the web app",tags:["chat","arabic","privacy","ai"],
-stats:[["256-bit","AES-GCM encryption for private chats"],["60 digits","Safety number to verify your contact"],["48 hours","Window to edit messages after sending"],["Zero","Ads and data selling"]],
-featT:"Features",featS:"Everything you need, in one app",
-features:[["🔐","Encrypted private chats","Automatic end-to-end encryption; your key stays on your device."],["👥","Fully managed groups","Roles, admins, invite links and fine control."],["🌐","Communities & channels","Multi-room communities and public channels for followers."],["🤖","Wasl AI","Summaries, translation and suggested replies — only with your consent."],["🖼️","Photos, video & files","Up to 24 MB per file, with clear voice messages."],["⏳","Disappearing messages","Vanish after a day, a week or 90 days — your choice."],["✏️","React, reply & edit","Precise replies, reactions, 48-hour edits, delete for everyone."],["📌","Smart organization","Pin, mute, archive, search, star and forward."]],
-aiT:"Wasl AI",aiD:"A smart assistant inside your chats: summarizes what you missed, translates, and suggests replies — never sending text to the cloud without your explicit consent.",
-cmpT:"Why Wasl Chat?",cmp:[["Wasl Chat","E2EE by default, Arabic-first, smart assistant, no ads"],["WhatsApp","E2EE, but ads and metadata with Meta"],["Telegram","E2EE only in secret chats"],["Signal","Excellent privacy, without rich Arabic communities"]],
-stepsT:"Start in a minute",steps:["Download the APK from the button above","Allow installs from a trusted source if asked","Open the app and create your account","Start your first encrypted chat"],
-faqT:"FAQ",faqs:[["Is Wasl Chat free?","Yes, completely free with no ads and no data selling."],["Are my chats encrypted?","Private chats and private groups are end-to-end encrypted; public channels and communities are not, and the app says so clearly."],["Is there an iPhone version?","An iPhone version is in development; the web app is available now."],["Who builds Wasl Chat?","CTO-DRS, part of the cto-drs.com app family."]],
-ctaT:"Ready to connect privately?",ctaD:"Download Wasl Chat now and start your first encrypted conversation."}};
+        <section id="library" className="mx-auto max-w-7xl scroll-mt-32 px-4 pb-20">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-bold tracking-tight">{ar ? "المميزات" : "Features"}
+              <span className="ms-2.5 align-middle text-sm font-normal tabular-nums text-muted-foreground">{shown.length}</span>
+            </h2>
+          </div>
+          {shown.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed py-20 text-center">
+              <h3 className="mt-4 text-lg font-semibold">{ar ? "لا نتائج" : "No results"}</h3>
+              <button type="button" onClick={() => { setQuery(""); setCat("all"); }} className="mt-5 h-12 rounded-full border px-5 hover:bg-accent">{ar ? "مسح التصفية" : "Clear filters"}</button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {shown.map(({ f, i }) => {
+                const [title, desc] = ar ? f.ar : f.en;
+                const fav = favs.has(i);
+                return (
+                  <article key={title} className="group overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-fuchsia-500/40 hover:shadow-[0_16px_40px_-16px_rgba(217,70,239,0.35)]">
+                    <div className="relative">
+                      <div className="grid aspect-video w-full place-items-center border-b border-border" style={{ background: `linear-gradient(135deg, hsl(${f.hue} 70% 18%), hsl(${f.hue + 40} 65% 8%))` }} aria-hidden="true">
+                        <span className="grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-fuchsia-500 via-rose-500 to-teal-400 text-white shadow-lg shadow-fuchsia-500/30"><ZapIcon className="size-7" /></span>
+                      </div>
+                      <span className="absolute start-2 top-2 z-10 rounded-full border border-white/10 bg-black/70 px-2 py-0.5 text-[11px] font-medium text-zinc-200">{ar ? CATS.find((c) => c.id === f.cat)?.ar : CATS.find((c) => c.id === f.cat)?.en}</span>
+                      <button type="button" aria-pressed={fav} aria-label={title} onClick={() => setFavs((p) => { const n = new Set(p); if (n.has(i)) n.delete(i); else n.add(i); return n; })}
+                        className="absolute end-2 top-2 z-10 grid size-12 place-items-center rounded-full border border-white/10 bg-black/70 text-zinc-300 transition-all hover:scale-110 hover:text-rose-400">
+                        <span className={fav ? "text-rose-500" : ""}>♥</span>
+                      </button>
+                    </div>
+                    <div className="space-y-2.5 p-4">
+                      <div className="flex items-center gap-3 rounded-2xl border border-border/70 bg-gradient-to-br from-fuchsia-500/10 via-transparent to-rose-500/10 p-2.5">
+                        <span className="grid size-12 shrink-0 place-items-center rounded-xl text-xl font-extrabold text-white shadow-md" style={{ background: `linear-gradient(135deg, hsl(${f.hue} 70% 45%), hsl(${f.hue + 25} 65% 30%))` }}>{title.slice(0, 1)}</span>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="truncate text-[15px] leading-tight font-bold tracking-tight">{title}</h3>
+                          <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
+                            <span className="font-semibold tabular-nums text-emerald-500 dark:text-emerald-400"><bdi dir="ltr">v{APP_VERSION}</bdi></span>
+                          </div>
+                        </div>
+                        <span className="shrink-0 text-muted-foreground" aria-hidden="true">{ar ? "‹" : "›"}</span>
+                      </div>
+                      <p className="line-clamp-2 min-h-[2.4rem] text-[13px] leading-snug text-muted-foreground">{desc}</p>
+                      <div className="flex flex-wrap gap-1.5 pt-0.5">
+                        {f.tags.map((tag) => (<span key={tag} className="rounded-full bg-secondary px-2 py-0 text-[11px] font-medium text-secondary-foreground">{tag}</span>))}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
 
-export default function HomePage({locale}:{locale:Locale}){
- const t=c[locale];
- return <div>
-  <Header locale={locale}/>
-  <main>
-   <section className="wrap pb-10 pt-10 sm:pt-14">
-    <Reveal>
-     <div className="flex items-center gap-4"><Logo size={72}/>
-      <div><p className="meta">{t.cat} · v{APP_VERSION}</p>
-      <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">{t.title}</h1>
-      <p className="text-[#9aa0ae]">{t.sub}</p></div>
-     </div>
-     <p className="mt-5 max-w-2xl leading-8 text-[#c5cad5]">{t.desc}</p>
-     <div className="mt-6 flex flex-wrap gap-3">
-      <a className="btn" href={APK_DOWNLOAD_URL}>⬇ {t.dl}</a>
-      <a className="btn2" href={WEB_APP_URL}>{t.web}</a>
-     </div>
-     <p className="meta mt-3" dir="ltr">wasl_chat.apk · {APP_VERSION} · {APK_SIZE} · Android</p>
-     <div className="mt-4 flex flex-wrap gap-2">{t.tags.map(x=><span key={x} className="tag" dir="ltr">{x}</span>)}</div>
-    </Reveal>
-    <div className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
-     {t.stats.map(([n,l],i)=><Reveal key={l} delay={i*70}><div className="card card-hover h-full p-5"><div className="grad-text text-2xl font-extrabold">{n}</div><p className="mt-1 text-sm leading-6 text-[#c5cad5]">{l}</p></div></Reveal>)}
-    </div>
-   </section>
-   <section id="features" className="wrap scroll-mt-24 py-10">
-    <Reveal><h2 className="text-2xl font-extrabold">{t.featT}</h2><p className="mt-1 text-[#9aa0ae]">{t.featS}</p></Reveal>
-    <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-     {t.features.map(([icon,title,body],i)=><Reveal key={title} delay={(i%4)*70}><article className="card card-hover h-full p-5"><div className="text-2xl" aria-hidden="true">{icon}</div><h3 className="mt-3 font-bold">{title}</h3><p className="mt-1 text-sm leading-6 text-[#c5cad5]">{body}</p></article></Reveal>)}
-    </div>
-   </section>
-   <section className="wrap py-6"><Reveal><div className="card p-6 sm:p-8"><h2 className="text-2xl font-extrabold">🤖 {t.aiT}</h2><p className="mt-2 max-w-2xl leading-8 text-[#c5cad5]">{t.aiD}</p></div></Reveal></section>
-   <section className="wrap py-10">
-    <Reveal><h2 className="text-2xl font-extrabold">{t.cmpT}</h2></Reveal>
-    <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-     {t.cmp.map(([name,body],i)=><Reveal key={name} delay={i*70}><article className={`card h-full p-5 ${i===0?"!border-fuchsia-500/50":""}`}><h3 className="font-bold">{name}</h3><p className="mt-1 text-sm leading-6 text-[#c5cad5]">{body}</p></article></Reveal>)}
-    </div>
-   </section>
-   <section className="wrap py-6">
-    <Reveal><h2 className="text-2xl font-extrabold">{t.stepsT}</h2></Reveal>
-    <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-     {t.steps.map((s,i)=><Reveal key={s} delay={i*70}><li className="card h-full p-5"><span className="grad-text text-xl font-extrabold">{i+1}</span><p className="mt-2 leading-7 text-[#c5cad5]">{s}</p></li></Reveal>)}
-    </ol>
-   </section>
-   <section className="wrap py-10">
-    <Reveal><h2 className="text-2xl font-extrabold">{t.faqT}</h2></Reveal>
-    <div className="mt-6 grid gap-3">
-     {t.faqs.map(([q,a])=><details key={q} className="faq"><summary>{q}</summary><p>{a}</p></details>)}
-    </div>
-   </section>
-   <section className="wrap pb-16 pt-4"><Reveal><div className="card p-8 text-center sm:p-10">
-    <div className="flex justify-center"><Logo size={56}/></div>
-    <h2 className="mt-4 text-2xl font-extrabold sm:text-3xl">{t.ctaT}</h2>
-    <p className="mx-auto mt-2 max-w-xl leading-8 text-[#c5cad5]">{t.ctaD}</p>
-    <a className="btn mt-6" href={APK_DOWNLOAD_URL}>⬇ {t.dl}</a>
-    <p className="meta mt-3" dir="ltr">{APP_VERSION} · {APK_SIZE}</p>
-   </div></Reveal></section>
-  </main>
-  <Footer locale={locale}/>
- </div>;
+        <section className="mx-auto max-w-7xl px-4 pb-20">
+          <h2 className="mb-5 text-xl font-bold tracking-tight">{ar ? "الأسئلة الشائعة" : "FAQ"}</h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {FAQ[locale].map(([q, a]) => (
+              <details key={q} className="rounded-2xl border border-border/70 bg-muted/30 p-4">
+                <summary className="flex min-h-12 cursor-pointer items-center text-sm font-semibold">{q}</summary>
+                <p className="mt-1 text-sm text-muted-foreground">{a}</p>
+              </details>
+            ))}
+          </div>
+          <div className="mt-10 flex flex-col items-center gap-3 rounded-2xl border bg-muted/30 p-8 text-center">
+            <h2 className="text-2xl font-extrabold tracking-tight">{ar ? <>جاهز تتواصل <span className="fx-brand-gradient">بخصوصية؟</span></> : <>Ready to chat <span className="fx-brand-gradient">privately?</span></>}</h2>
+            <a href={APK_DOWNLOAD_URL} className="inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-fuchsia-500 to-rose-500 px-7 text-base font-semibold text-white shadow-lg shadow-fuchsia-500/25 transition-all hover:from-fuchsia-400 hover:to-rose-400">↓ {ar ? "حمّل وصل شات" : "Download Wasl Chat"}</a>
+            <p className="text-xs text-muted-foreground" dir="ltr">wasl_chat.apk · {APP_VERSION} · {APK_SIZE}</p>
+          </div>
+        </section>
+      </main>
+    </SiteChrome>
+  );
 }
