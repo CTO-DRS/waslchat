@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 const BASE = "https://waslchat.app";
 // Public, indexable pages only (auth/account pages are noindex).
-const PATHS = ["", "/download", "/privacy", "/en", "/en/download", "/en/privacy"];
+const PATHS = ["", "/download", "/privacy", "/security", "/en", "/en/download", "/en/privacy", "/en/security"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return PATHS.map((p) => ({
