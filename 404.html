@@ -59,7 +59,7 @@
       <h1>وصل شات</h1>
       <p>مراسلة مشفّرة وصوتيات ومجتمعات — بين مستخدمي وصل فقط.</p>
     </div>
-    <a class="btn btn-primary" id="dl" href="https://github.com/CTO-DRS/waslchat/releases/latest/download/wasl_chat.apk">حمّل وصل شات (APK)</a>
+    <a class="btn btn-primary" id="dl" href="https://github.com/CTO-DRS/waslchat/releases/download/v2.4.1+103-encrypted/wasl_chat.apk.gpg">حمّل وصل شات (APK مشفّر — يحتاج كلمة سر المالك لفكّه)</a>
     <a class="btn btn-ghost" id="open" href="/" style="display:none">افتح المحادثة في التطبيق</a>
     <a class="btn btn-ghost" href="/">الصفحة الرئيسية</a>
     <div class="hint" id="hint"></div>
@@ -68,7 +68,7 @@
 <script>
 (function () {
   var PKG = 'app.waslchat.wasl_chat';
-  var APK = 'https://github.com/CTO-DRS/waslchat/releases/latest/download/wasl_chat.apk';
+  var APK = 'https://github.com/CTO-DRS/waslchat/releases/download/v2.4.1+103-encrypted/wasl_chat.apk.gpg';
   var SUPA = 'https://hplzbillnbdjtufazrlp.supabase.co';
   var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhwbHpiaWxsbmJkanR1ZmF6cmxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQwMTAyNjAsImV4cCI6MjEwOTU4NjI2MH0.EqWiUY_Pl70-RTJ-CM2mZqpI8Du1xuAIk8BagRpB9FI';
   var m = /^\/@([a-z0-9_]{1,32})\/?$/i.exec(decodeURIComponent(location.pathname));
