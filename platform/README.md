@@ -64,5 +64,3 @@ URLs: `https://waslchat.app/account`, `https://waslchat.app/en/account`,
 `*.vercel.app` equivalents for previews). Enable the Google provider
 there if Google sign-in is wanted. Without the env vars the pages show
 an elegant "being set up" state instead of breaking.
-
-Accounts env vars are configured in Vercel (2026-12-19); this note triggers a fresh production deploy so the login pages pick them up.
