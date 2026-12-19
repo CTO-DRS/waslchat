@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
-// CSP: self + Supabase Auth API + images served from this domain
-// (hero/security are rewritten from GitHub Pages, so 'self' covers them).
-// 'unsafe-inline' is required by Next.js inline bootstrap/theme scripts
-// and inline styles; no eval, no framing, no plugins.
+// CSP for the marketing/account platform: self + Supabase Auth API +
+// images served from this domain (hero/security are rewritten from
+// GitHub Pages, so 'self' covers them). 'unsafe-inline' is required by
+// Next.js inline bootstrap/theme scripts and inline styles; no eval,
+// no framing, no plugins.
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
@@ -18,18 +19,66 @@ const csp = [
   "upgrade-insecure-requests",
 ].join("; ");
 
-const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
+// CSP for the Flutter Web app under /web (rewritten from GitHub Pages,
+// so its own assets are same-origin). Flutter Web cannot boot under the
+// strict policy above; each extra allowance is the narrowest that
+// restores boot, and it applies ONLY to /web paths:
+// - 'wasm-unsafe-eval': CanvasKit is WebAssembly; compiling it needs
+//   this token. It does NOT enable general eval()/new Function().
+// - https://www.gstatic.com in script-src/connect-src: the Flutter
+//   bootstrap downloads CanvasKit (JS + .wasm) from Google's CDN.
+// - blob: workers: Flutter spawns web workers from blob URLs.
+// - fonts.googleapis.com (style) + fonts.gstatic.com (font/connect):
+//   Flutter's web font fallback for glyphs missing from bundled fonts.
+// - wss://*.supabase.co: Supabase Realtime websockets used by the app.
+// - media-src blob:/data:: voice notes and call media created locally.
+// - img-src https:: avatars/media hosted on Supabase Storage and other
+//   HTTPS origins the app legitimately displays.
+const webCsp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.gstatic.com https://fonts.googleapis.com https://fonts.gstatic.com",
+  "worker-src 'self' blob:",
+  "child-src 'self' blob:",
+  "media-src 'self' blob: data:",
+  "manifest-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+  "upgrade-insecure-requests",
+].join("; ");
+
+const baseHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
+    key: "Strict-Transport-Security",
+    value: "max-age=63072000; includeSubDomains; preload",
+  },
+];
+
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  ...baseHeaders,
+  {
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=()",
   },
+];
+
+// The web app needs camera/microphone for calls and voice notes;
+// the marketing pages keep them fully disabled.
+const webSecurityHeaders = [
+  { key: "Content-Security-Policy", value: webCsp },
+  ...baseHeaders,
   {
-    key: "Strict-Transport-Security",
-    value: "max-age=63072000; includeSubDomains; preload",
+    key: "Permissions-Policy",
+    value: "camera=(self), microphone=(self), geolocation=()",
   },
 ];
 
@@ -37,7 +86,15 @@ const PAGES = "https://cto-drs.github.io/waslchat";
 
 const nextConfig: NextConfig = {
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      // Flutter Web gets its scoped policy; everything else stays strict.
+      { source: "/web", headers: webSecurityHeaders },
+      { source: "/web/:path*", headers: webSecurityHeaders },
+      {
+        source: "/((?!web(?:/|$)).*)",
+        headers: securityHeaders,
+      },
+    ];
   },
   async rewrites() {
     return [
