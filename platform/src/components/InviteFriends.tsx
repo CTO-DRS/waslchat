@@ -78,7 +78,7 @@ export function InviteFriends({ locale, className = "" }: { locale: Locale; clas
     "flex min-h-12 items-center justify-center rounded-full border border-teal-500/30 bg-teal-500/5 px-4 text-sm font-semibold transition-colors hover:border-teal-500/60 hover:bg-teal-500/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/30";
 
   return (
-    <section aria-labelledby="invite-heading" className={`wasl-ring rounded-[26px] border border-teal-500/25 bg-teal-500/5 p-5 sm:p-6 ${className}`}>
+    <section id="invite" aria-labelledby="invite-heading" className={`wasl-ring rounded-[26px] border border-teal-500/25 bg-teal-500/5 p-5 sm:p-6 ${className}`}>
       <h2 id="invite-heading" className="text-xl font-extrabold tracking-tight">
         <span aria-hidden="true" className="me-2">💬</span>
         {s.title}

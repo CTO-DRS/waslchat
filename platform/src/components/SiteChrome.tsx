@@ -3,8 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { APK_DOWNLOAD_URL } from "@/lib/site";
 export type Locale = "ar" | "en";
 const t = {
-  ar: { tagline: "تواصل بلا حدود", search: "ابحث في المميزات…", searchShort: "ابحث…", clearSearch: "مسح البحث", homeLabel: "وصل شات — الصفحة الرئيسية", expert: "الخبير", home: "الرئيسية", apps: "المميزات", download: "تحميل", privacy: "الخصوصية", security: "الأمان والثقة", developers: "المطورون والبوتات", account: "حسابي", web: "نسخة الويب", footer: "وصل شات — من عائلة CTO-DRS", made: "صُنع بـ", skip: "تخطَّ إلى المميزات", theme: "تبديل السمة", live: "متاح الآن" },
-  en: { tagline: "Connect without limits", search: "Search features…", searchShort: "Search…", clearSearch: "Clear search", homeLabel: "Wasl Chat — home page", expert: "Expert", home: "Home", apps: "Features", download: "Download", privacy: "Privacy", security: "Security & Trust", developers: "Developers & Bots", account: "Account", web: "Web app", footer: "Wasl Chat — from the CTO-DRS family", made: "Made with", skip: "Skip to features", theme: "Toggle theme", live: "Available now" },
+  ar: { tagline: "تواصل بلا حدود", search: "ابحث في المميزات…", searchShort: "ابحث…", clearSearch: "مسح البحث", homeLabel: "وصل شات — الصفحة الرئيسية", expert: "الخبير", home: "الرئيسية", apps: "المميزات", download: "تحميل", privacy: "الخصوصية", security: "الأمان والثقة", developers: "المطورون والبوتات", vision: "رؤيتنا", account: "حسابي", web: "نسخة الويب", footer: "وصل شات — من عائلة CTO-DRS", made: "صُنع بـ", skip: "تخطَّ إلى المميزات", theme: "تبديل السمة", live: "متاح الآن" },
+  en: { tagline: "Connect without limits", search: "Search features…", searchShort: "Search…", clearSearch: "Clear search", homeLabel: "Wasl Chat — home page", expert: "Expert", home: "Home", apps: "Features", download: "Download", privacy: "Privacy", security: "Security & Trust", developers: "Developers & Bots", vision: "Our Vision", account: "Account", web: "Web app", footer: "Wasl Chat — from the CTO-DRS family", made: "Made with", skip: "Skip to features", theme: "Toggle theme", live: "Available now" },
 };
 export function ZapIcon({ className = "size-4" }: { className?: string }) {
   return (<svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>);
@@ -133,6 +133,7 @@ export function SiteChrome({ locale, query, onQuery, children }: { locale: Local
             {nav.map((n) => (<a key={n.href + n.label} href={n.href} className="inline-flex min-h-12 items-center px-1 text-muted-foreground underline-offset-4 transition-colors hover:text-teal-600 hover:underline dark:hover:text-teal-300">{n.label}</a>))}
           </nav>
           <div className="flex flex-col gap-1 text-sm">
+            <a href={`${base}/vision`} className="inline-flex min-h-12 items-center px-1 text-muted-foreground underline-offset-4 transition-colors hover:text-teal-600 hover:underline dark:hover:text-teal-300">{s.vision}</a>
             <a href={`${base}/developers`} className="inline-flex min-h-12 items-center px-1 text-muted-foreground underline-offset-4 transition-colors hover:text-teal-600 hover:underline dark:hover:text-teal-300">{s.developers}</a>
             <a href={`${base}/security`} className="inline-flex min-h-12 items-center px-1 text-muted-foreground underline-offset-4 transition-colors hover:text-teal-600 hover:underline dark:hover:text-teal-300">{s.security}</a>
             <a href="https://cto-drs.com" className="inline-flex min-h-12 items-center px-1 text-muted-foreground underline-offset-4 transition-colors hover:text-teal-600 hover:underline dark:hover:text-teal-300">cto-drs.com</a>
