@@ -6,3 +6,5 @@ export const APK_DOWNLOAD_URL = `https://github.com/CTO-DRS/waslchat/releases/do
 export const WEB_APP_URL = "https://waslchat.app/web/";
 export const PRIVACY_URL = "https://waslchat.app/privacy/";
 export const CONTACT_EMAIL = "contact@waslchat.app";
+export const HERO_IMAGE_URL = "https://waslchat.app/hero.jpg";
+export const SECURITY_IMAGE_URL = "https://waslchat.app/security.jpg";
