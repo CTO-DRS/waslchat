@@ -42,3 +42,25 @@ preview end to end — home, download, privacy, `/web/`, and
 `.well-known/assetlinks.json` must keep working — then point
 waslchat.app DNS at it with rollback to GitHub Pages ready. Do not cut
 over before that verification.
+
+## Accounts (Supabase Auth)
+
+`/login`, `/register`, `/account` (+ `/en/...`) use the same Supabase
+project as the app — no separate accounts. The client is fetch-only
+(`src/lib/supabase.ts`, no extra dependency); only the public anon key
+is used, RLS stays the guard, and no encrypted content is touched.
+
+Setup on Vercel (project `waslchat-platform` → Settings → Environment
+Variables), then redeploy:
+
+- `NEXT_PUBLIC_SUPABASE_URL` — the app project's URL
+  (`https://<project-ref>.supabase.co`)
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — the project's anon/publishable key
+  (never the service-role key)
+
+In Supabase Dashboard → Authentication → URL Configuration, add redirect
+URLs: `https://waslchat.app/account`, `https://waslchat.app/en/account`,
+`https://waslchat.app/login`, `https://waslchat.app/en/login` (and the
+`*.vercel.app` equivalents for previews). Enable the Google provider
+there if Google sign-in is wanted. Without the env vars the pages show
+an elegant "being set up" state instead of breaking.

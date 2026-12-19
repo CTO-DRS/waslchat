@@ -3,8 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { APK_DOWNLOAD_URL } from "@/lib/site";
 export type Locale = "ar" | "en";
 const t = {
-  ar: { tagline: "تواصل بلا حدود", search: "ابحث في المميزات…", expert: "الخبير", home: "الرئيسية", apps: "المميزات", download: "تحميل", privacy: "الخصوصية", web: "نسخة الويب", footer: "وصل شات — من عائلة CTO-DRS", made: "صُنع بـ", skip: "تخطَّ إلى المميزات", theme: "تبديل السمة", live: "متاح الآن" },
-  en: { tagline: "Connect without limits", search: "Search features…", expert: "Expert", home: "Home", apps: "Features", download: "Download", privacy: "Privacy", web: "Web app", footer: "Wasl Chat — from the CTO-DRS family", made: "Made with", skip: "Skip to features", theme: "Toggle theme", live: "Available now" },
+  ar: { tagline: "تواصل بلا حدود", search: "ابحث في المميزات…", expert: "الخبير", home: "الرئيسية", apps: "المميزات", download: "تحميل", privacy: "الخصوصية", account: "حسابي", web: "نسخة الويب", footer: "وصل شات — من عائلة CTO-DRS", made: "صُنع بـ", skip: "تخطَّ إلى المميزات", theme: "تبديل السمة", live: "متاح الآن" },
+  en: { tagline: "Connect without limits", search: "Search features…", expert: "Expert", home: "Home", apps: "Features", download: "Download", privacy: "Privacy", account: "Account", web: "Web app", footer: "Wasl Chat — from the CTO-DRS family", made: "Made with", skip: "Skip to features", theme: "Toggle theme", live: "Available now" },
 };
 export function ZapIcon({ className = "size-4" }: { className?: string }) {
   return (<svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>);
@@ -53,6 +53,7 @@ export function SiteChrome({ locale, query, onQuery, children }: { locale: Local
     { label: s.apps, href: `${base}/#library`, current: false },
     { label: s.download, href: `${base}/download`, current: path.endsWith("/download") },
     { label: s.privacy, href: `${base}/privacy`, current: path.endsWith("/privacy") },
+    { label: s.account, href: `${base}/account`, current: path.endsWith("/account") || path.endsWith("/login") || path.endsWith("/register") },
   ];
   return (
     <div className="flex min-h-screen flex-col">
@@ -136,12 +137,13 @@ function GlassNav({ locale }: { locale: Locale }) {
     { id: "apps", label: s.apps, href: `${base}/#library`, icon: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" },
     { id: "download", label: s.download, href: `${base}/download`, icon: "M12 3v12m0 0 4-4m-4 4-4-4M4 19h16" },
     { id: "privacy", label: s.privacy, href: `${base}/privacy`, icon: "M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z" },
-    { id: "expert", label: s.expert, href: "https://cto-drs.com", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9c1-4 4-6 7-6s6 2 7 6" },
+    { id: "account", label: s.account, href: `${base}/account`, icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9c1-4 4-6 7-6s6 2 7 6" },
   ];
   useEffect(() => {
     const p = window.location.pathname;
     if (p.endsWith("/download")) setActive("download");
     else if (p.endsWith("/privacy")) setActive("privacy");
+    else if (p.endsWith("/account") || p.endsWith("/login") || p.endsWith("/register")) setActive("account");
     const place = () => { const el = refs.current[active]; if (el) setBlob({ x: el.offsetLeft, w: el.offsetWidth }); };
     place(); window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);
