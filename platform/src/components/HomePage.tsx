@@ -61,6 +61,12 @@ export default function HomePage({ locale }: { locale: Locale }) {
       const raw = localStorage.getItem("wasl-fav-features");
       if (raw) setFavs(new Set(JSON.parse(raw).filter((n: unknown) => typeof n === "number")));
     } catch {}
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== "wasl-fav-features") return;
+      try { setFavs(new Set(JSON.parse(e.newValue ?? "[]").filter((n: unknown) => typeof n === "number"))); } catch {}
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
   const toggleFav = (i: number) => setFavs((prev) => {
     const n = new Set(prev);
@@ -169,6 +175,11 @@ export default function HomePage({ locale }: { locale: Locale }) {
               <span aria-hidden="true">♥</span>
               {ar ? `المفضلة فقط (${favs.size})` : `Favourites only (${favs.size})`}
             </button>
+            <p className="mt-2 text-xs text-muted-foreground" role="status">
+              {favs.size > 0
+                ? (ar ? `♥ ${favs.size} في مفضلتك — محفوظة على هذا الجهاز فقط وتبقى بعد إعادة التحميل.` : `♥ ${favs.size} in your favourites — saved on this device only and kept after reload.`)
+                : (ar ? "اضغط ♥ على أي بطاقة لحفظها في مفضلتك على هذا الجهاز." : "Tap ♥ on any card to save it to your favourites on this device.")}
+            </p>
           </div>
           {shown.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed py-20 text-center">
@@ -228,6 +239,31 @@ export default function HomePage({ locale }: { locale: Locale }) {
               })}
             </div>
           )}
+        </section>
+
+        <section data-reveal className="mx-auto max-w-7xl px-4 pb-20" aria-label={ar ? "جولة بصرية" : "Visual tour"}>
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-teal-600 dark:text-teal-300">{ar ? "جولة بصرية" : "Visual tour"}</p>
+          <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{ar ? "وصل كما يبدو" : "Wasl at a glance"}</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{ar ? "صورتا هوية وصل الحقيقيتان من موقعنا، بقصّات مختلفة. لقطات شاشة حقيقية من داخل المحادثات قادمة — لن نعرض صوراً مولّدة على أنها لقطات تطبيق." : "Our two real Wasl identity images, in different crops. Real in-chat screenshots are coming — we will not pass generated images off as app screenshots."}</p>
+          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
+            {[
+              { src: HERO_IMAGE_URL, pos: "50% 25%", scale: "scale-110", t: ar ? "هوية وصل" : "Wasl identity", d: ar ? "الصورة الرئيسية الرسمية لوصل شات." : "The official Wasl Chat hero image." },
+              { src: SECURITY_IMAGE_URL, pos: "50% 50%", scale: "scale-100", t: ar ? "الخصوصية أولاً" : "Privacy first", d: ar ? "صورة الأمان الرسمية — تشفير طرفي وحماية محتوى." : "The official security image — end-to-end encryption and content protection." },
+              { src: HERO_IMAGE_URL, pos: "75% 70%", scale: "scale-150", t: ar ? "عربي أولاً" : "Arabic-first", d: ar ? "قصّة مقرّبة من صورة الهوية نفسها." : "A close crop of the same identity image." },
+            ].map((it) => (
+              <figure key={it.t} className="group overflow-hidden rounded-2xl border bg-card shadow-sm">
+                <div className="relative aspect-[4/3] overflow-hidden">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={it.src} alt={it.t} loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] ${it.scale}`} style={{ objectPosition: it.pos }} onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+                  <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-teal-950/55 via-transparent to-transparent" />
+                </div>
+                <figcaption className="p-4">
+                  <p className="text-sm font-bold">{it.t}</p>
+                  <p className="mt-1 text-[13px] leading-snug text-muted-foreground">{it.d}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
         </section>
 
         <section className="mx-auto max-w-7xl px-4 pb-20">
