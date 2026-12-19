@@ -1,6 +1,7 @@
 // Single source of truth for the app release shown on the platform.
 // Update the version here only; download links derive from it.
 export const APP_VERSION = "2.4.1+103";
+export const APK_SIZE = "87.3 MB";
 export const APK_DOWNLOAD_URL = `https://github.com/CTO-DRS/waslchat/releases/download/v${APP_VERSION}/wasl_chat.apk`;
 export const WEB_APP_URL = "https://waslchat.app/web/";
 export const PRIVACY_URL = "https://waslchat.app/privacy/";

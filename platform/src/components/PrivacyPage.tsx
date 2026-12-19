@@ -1,5 +1,6 @@
 import { CONTACT_EMAIL, PRIVACY_URL } from "@/lib/site";
 import { Backdrop, Footer, Header, type Locale } from "./SiteChrome";
+import { Glow, Reveal } from "./Interactive";
 
 // Faithful summary of the live policy at waslchat.app/privacy/ (effective
 // 7 November 2026), condensed for the platform. The live full text remains
@@ -57,27 +58,45 @@ export default function PrivacyPage({ locale }: { locale: Locale }) {
           <Backdrop />
           <div className="relative mx-auto max-w-4xl px-4 sm:px-6">
             <p className="anim-rise text-sm font-black uppercase tracking-widest text-teal-300">🛡️ {t.eyebrow}</p>
-            <h1 className="anim-rise anim-rise-1 mt-3 text-5xl font-black leading-tight sm:text-6xl">{t.title}</h1>
+            <h1 className="anim-rise anim-rise-1 mt-3 text-5xl font-black leading-tight sm:text-7xl">{t.title}</h1>
             <p className="anim-rise anim-rise-2 mt-6 leading-8 text-slate-400">{t.meta}</p>
-            <p className="glass anim-rise anim-rise-3 mt-8 rounded-3xl px-6 py-5 leading-8 text-slate-300">
+            <p className="glass-deep anim-rise anim-rise-3 mt-8 rounded-3xl border-teal-300/25 px-6 py-5 leading-8 text-slate-300">
               {t.summaryNote}{" "}
               <a href={PRIVACY_URL} className="font-black text-teal-300 hover:text-teal-200">{t.full}</a>
             </p>
+            <nav aria-label={t.eyebrow} className="anim-rise anim-rise-4 mt-8 flex flex-wrap gap-2.5">
+              {t.sections.map(([title], i) => (
+                <a key={title} href={`#privacy-${i + 1}`} className="glass flex min-h-[48px] items-center rounded-full px-4 text-sm font-bold text-slate-200 transition hover:border-teal-300/60 hover:text-teal-100">
+                  <span className="text-gradient me-2 font-black">{i + 1}</span>{title}
+                </a>
+              ))}
+            </nav>
           </div>
         </section>
         <section className="relative pb-24">
           <div className="mx-auto max-w-4xl space-y-5 px-4 sm:px-6">
             {t.sections.map(([title, body], i) => (
-              <article key={title} className="glass card-hover rounded-[1.8rem] p-7 sm:p-9">
-                <h2 className="flex items-baseline gap-3 text-2xl font-black">
-                  <span className="text-gradient text-3xl" aria-hidden="true">{i + 1}</span>{title}
-                </h2>
-                <p className="mt-3 leading-9 text-slate-300">{body}</p>
-              </article>
+              <Reveal key={title} delay={Math.min(i, 3) * 70}>
+                <Glow className="glass card-hover scroll-mt-28 rounded-[1.9rem] p-7 sm:p-9">
+                  <article id={`privacy-${i + 1}`} className="scroll-mt-28">
+                    <h2 className="flex items-baseline gap-3 text-2xl font-black">
+                      <span className="text-gradient text-4xl" aria-hidden="true">{i + 1}</span>{title}
+                    </h2>
+                    <p className="mt-3 leading-9 text-slate-300">{body}</p>
+                  </article>
+                </Glow>
+              </Reveal>
             ))}
             <p className="pt-4 text-center">
               <a href={PRIVACY_URL} className="glass inline-flex min-h-[56px] items-center rounded-full px-8 font-black text-teal-200 transition hover:border-teal-300/60">{t.full}</a>
             </p>
+            <nav aria-label={t.eyebrow} className="anim-rise anim-rise-4 mt-8 flex flex-wrap gap-2.5">
+              {t.sections.map(([title], i) => (
+                <a key={title} href={`#privacy-${i + 1}`} className="glass flex min-h-[48px] items-center rounded-full px-4 text-sm font-bold text-slate-200 transition hover:border-teal-300/60 hover:text-teal-100">
+                  <span className="text-gradient me-2 font-black">{i + 1}</span>{title}
+                </a>
+              ))}
+            </nav>
           </div>
         </section>
       </main>
