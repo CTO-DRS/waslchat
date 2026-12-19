@@ -15,9 +15,13 @@ on:
         description: فرع أو commit في wasl-chat
         required: true
         default: main
+      tag:
+        description: وسم إصدار Release للملف المشفّر
+        required: true
+        default: v2.4.1+103-encrypted
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: private-apk
@@ -101,6 +105,22 @@ jobs:
           gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" \
             --symmetric --cipher-algo AES256 -o wasl_chat.apk.gpg \
             src/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Publish encrypted APK to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" wasl_chat.apk.gpg \
+              --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" wasl_chat.apk.gpg \
+              --repo "$GITHUB_REPOSITORY" \
+              --title 'وصل شات — APK مشفّر' \
+              --notes 'ملف APK مشفّر (AES256) كما هو للتحميل. فك التشفير بكلمة السر لدى المالك فقط.'
+          fi
+          echo "### Encrypted APK release: $TAG" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
