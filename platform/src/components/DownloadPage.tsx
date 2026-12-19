@@ -3,6 +3,7 @@ import { useState } from "react";
 import { SiteChrome, ZapIcon, type Locale } from "./SiteChrome";
 import { APK_DOWNLOAD_URL, APP_VERSION, APK_SIZE, APK_SHA256, WEB_APP_URL, HERO_IMAGE_URL } from "@/lib/site";
 import { InviteFriends } from "@/components/InviteFriends";
+import DownloadCounter from "@/components/DownloadCounter";
 export default function DownloadPage({ locale }: { locale: Locale }) {
   const ar = locale === "ar";
   const rows = ar
@@ -51,6 +52,7 @@ export default function DownloadPage({ locale }: { locale: Locale }) {
               <a href={APK_DOWNLOAD_URL} className="inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-teal-500 to-cyan-500 px-7 text-base font-semibold text-white shadow-lg shadow-teal-500/25 transition-all hover:from-teal-400 hover:to-cyan-400 hover:shadow-teal-500/40">↓ {ar ? "حمّل APK لأندرويد" : "Download APK for Android"}</a>
               <a href={WEB_APP_URL} className="inline-flex h-12 items-center rounded-full border bg-background px-7 text-base font-medium hover:bg-accent">{ar ? "استخدم نسخة الويب" : "Use the web app"}</a>
             </div>
+            <DownloadCounter ar={ar} />
             <div className="mt-5 flex flex-wrap justify-center gap-1.5">{["chat","arabic","privacy","ai"].map((tag)=>(<span key={tag} className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-secondary-foreground">{tag}</span>))}</div>
           </div>
         </section>

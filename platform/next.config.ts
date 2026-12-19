@@ -11,7 +11,8 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co",
+  // api.github.com: public Releases API for the real download counter.
+  "connect-src 'self' https://*.supabase.co https://api.github.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
