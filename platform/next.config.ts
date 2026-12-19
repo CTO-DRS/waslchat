@@ -14,9 +14,23 @@ const securityHeaders = [
   },
 ];
 
+const PAGES = "https://cto-drs.github.io/waslchat";
+
 const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  async rewrites() {
+    return [
+      { source: "/hero.jpg", destination: `${PAGES}/hero.jpg` },
+      { source: "/security.jpg", destination: `${PAGES}/security.jpg` },
+      { source: "/web", destination: `${PAGES}/web/` },
+      { source: "/web/:path*", destination: `${PAGES}/web/:path*` },
+      { source: "/bots", destination: `${PAGES}/bots/` },
+      { source: "/bots/:path*", destination: `${PAGES}/bots/:path*` },
+      { source: "/admin", destination: `${PAGES}/admin/` },
+      { source: "/admin/:path*", destination: `${PAGES}/admin/:path*` },
+    ];
   },
 };
 
