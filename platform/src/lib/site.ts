@@ -4,7 +4,7 @@ export const APP_VERSION = "2.4.1+103";
 export const APK_SIZE = "87.3 MB";
 // SHA-256 of the published wasl_chat.apk for APP_VERSION above.
 // Update together with APP_VERSION/APK_SIZE on every release.
-export const APK_SHA256 = "2471661ea051abd142e8825f83934d970f2026014a04ad53f157d6c9320dad07";
+export const APK_SHA256 = "8cd8673288b580a7a61424455b659726013e2311266c224809f6fe9db5d9cd30";
 export const APK_DOWNLOAD_URL = `https://github.com/CTO-DRS/waslchat/releases/download/v${APP_VERSION}/wasl_chat.apk`;
 export const WEB_APP_URL = "https://waslchat.app/web/";
 export const PRIVACY_URL = "https://waslchat.app/privacy/full";
