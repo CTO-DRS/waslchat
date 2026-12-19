@@ -5,6 +5,7 @@
 /* Structure/tokens from cto-drs.com; brand colors are Wasl teal/cyan/sky (v6) */
 :root{--wasl-1:#14b8a6;--wasl-2:#06b6d4;--wasl-3:#38bdf8;--wasl-deep:#0f766e}
 :root {
+  color-scheme: light;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -26,6 +27,7 @@
   --ring: oklch(0.708 0 0);
 }
 :root.dark {
+    color-scheme: dark;
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
     --card: oklch(0.205 0 0);
@@ -52,6 +54,19 @@ html[dir="rtl"] * { letter-spacing: normal !important; }
 html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] p { line-height: 1.65; }
 html[dir="rtl"] pre, html[dir="rtl"] code, html[dir="rtl"] kbd { direction: ltr; }
 ::selection { background: rgba(20, 184, 166, 0.32); }
+/* Form fields must stay readable in both themes. Without color-scheme and
+   these rules, browser autofill paints a white background while the text
+   inherits the dark theme's near-white foreground (white on white). */
+input, textarea, select { color: var(--foreground); caret-color: var(--wasl-1); }
+input::placeholder, textarea::placeholder { color: var(--muted-foreground); opacity: 1; }
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus,
+textarea:-webkit-autofill, select:-webkit-autofill {
+  -webkit-text-fill-color: var(--foreground);
+  -webkit-box-shadow: 0 0 0 1000px var(--muted) inset;
+  box-shadow: 0 0 0 1000px var(--muted) inset;
+  caret-color: var(--wasl-1);
+  transition: background-color 9999s ease-in-out 0s;
+}
 .fx-brand-gradient {
   background: linear-gradient(90deg, #2dd4bf, #06b6d4, #38bdf8, #2dd4bf);
   background-size: 200% auto;

@@ -3,8 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { APK_DOWNLOAD_URL } from "@/lib/site";
 export type Locale = "ar" | "en";
 const t = {
-  ar: { tagline: "تواصل بلا حدود", search: "ابحث في المميزات…", expert: "الخبير", home: "الرئيسية", apps: "المميزات", download: "تحميل", privacy: "الخصوصية", account: "حسابي", web: "نسخة الويب", footer: "وصل شات — من عائلة CTO-DRS", made: "صُنع بـ", skip: "تخطَّ إلى المميزات", theme: "تبديل السمة", live: "متاح الآن" },
-  en: { tagline: "Connect without limits", search: "Search features…", expert: "Expert", home: "Home", apps: "Features", download: "Download", privacy: "Privacy", account: "Account", web: "Web app", footer: "Wasl Chat — from the CTO-DRS family", made: "Made with", skip: "Skip to features", theme: "Toggle theme", live: "Available now" },
+  ar: { tagline: "تواصل بلا حدود", search: "ابحث في المميزات…", searchShort: "ابحث…", clearSearch: "مسح البحث", homeLabel: "وصل شات — الصفحة الرئيسية", expert: "الخبير", home: "الرئيسية", apps: "المميزات", download: "تحميل", privacy: "الخصوصية", account: "حسابي", web: "نسخة الويب", footer: "وصل شات — من عائلة CTO-DRS", made: "صُنع بـ", skip: "تخطَّ إلى المميزات", theme: "تبديل السمة", live: "متاح الآن" },
+  en: { tagline: "Connect without limits", search: "Search features…", searchShort: "Search…", clearSearch: "Clear search", homeLabel: "Wasl Chat — home page", expert: "Expert", home: "Home", apps: "Features", download: "Download", privacy: "Privacy", account: "Account", web: "Web app", footer: "Wasl Chat — from the CTO-DRS family", made: "Made with", skip: "Skip to features", theme: "Toggle theme", live: "Available now" },
 };
 export function ZapIcon({ className = "size-4" }: { className?: string }) {
   return (<svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>);
@@ -75,7 +75,7 @@ export function SiteChrome({ locale, query, onQuery, children }: { locale: Local
       <header className="sticky top-0 z-40 px-3 pt-3 sm:px-4">
         <div className={`wasl-ring relative mx-auto flex max-w-7xl items-center gap-2 rounded-[26px] border border-white/10 px-3 backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 sm:gap-3 sm:px-4 ${scrolled ? "h-14 bg-background/75 shadow-[0_18px_50px_-18px_rgba(20,184,166,0.45)]" : "h-16 bg-background/55 shadow-[0_10px_36px_-16px_rgba(6,182,212,0.35)]"}`}>
           <span aria-hidden className="absolute inset-x-8 -bottom-px h-px bg-gradient-to-r from-transparent via-teal-400/70 to-transparent" />
-          <a href={base || "/"} className="group flex shrink-0 items-center gap-2.5" aria-label="Wasl Chat">
+          <a href={base || "/"} className="group flex min-h-12 shrink-0 items-center gap-2.5" aria-label={s.homeLabel} title={s.homeLabel}>
             <span className="relative grid size-10 place-items-center">
               <span aria-hidden className="wasl-logo-halo absolute inset-0 rounded-[13px] opacity-90 blur-[1px] transition-transform duration-500 group-hover:rotate-45" />
               <span className="wasl-grad relative grid size-9 place-items-center rounded-[11px] text-white shadow-lg shadow-teal-500/40 transition-transform duration-300 group-hover:scale-105"><ZapIcon /></span>
@@ -96,9 +96,16 @@ export function SiteChrome({ locale, query, onQuery, children }: { locale: Local
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-teal-500" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
             <input ref={searchRef} type="search" value={searchValue} onChange={(e) => onSearch(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") submitSearch(); }}
-              placeholder={s.search} aria-label={s.search}
-              className="h-12 w-full rounded-full border border-border/70 bg-muted/50 ps-9 pe-9 text-sm outline-none transition-all placeholder:text-muted-foreground focus:border-teal-500/60 focus:bg-background focus:shadow-[0_0_0_4px_rgba(20,184,166,0.15)]" />
-            <kbd className="pointer-events-none absolute end-3 top-1/2 hidden -translate-y-1/2 items-center rounded border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:flex">/</kbd>
+              placeholder={s.searchShort} aria-label={s.search} title={s.search}
+              className="h-12 w-full rounded-full border border-border/70 bg-muted/50 ps-9 pe-9 text-sm text-foreground caret-teal-500 outline-none transition-all placeholder:text-muted-foreground focus:border-teal-500/60 focus:bg-background focus:shadow-[0_0_0_4px_rgba(20,184,166,0.15)]" />
+            {searchValue && (
+              <button type="button" aria-label={s.clearSearch} title={s.clearSearch}
+                onClick={() => { onSearch(""); searchRef.current?.focus(); }}
+                className="absolute end-1 top-1/2 grid size-12 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-teal-500/10 hover:text-teal-600 dark:hover:text-teal-300">
+                <span aria-hidden="true" className="text-base leading-none">✕</span>
+              </button>
+            )}
+            {!searchValue && <kbd className="pointer-events-none absolute end-3 top-1/2 hidden -translate-y-1/2 items-center rounded border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:flex">/</kbd>}
           </div>
           <a href="https://cto-drs.com" className="hidden h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors hover:border-teal-500/50 hover:text-teal-600 dark:hover:text-teal-300 md:inline-flex">{s.expert}</a>
           <ThemeToggle label={s.theme} />

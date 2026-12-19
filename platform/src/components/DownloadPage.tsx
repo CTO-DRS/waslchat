@@ -1,6 +1,7 @@
 "use client";
 import { SiteChrome, ZapIcon, type Locale } from "./SiteChrome";
 import { APK_DOWNLOAD_URL, APP_VERSION, APK_SIZE, WEB_APP_URL, HERO_IMAGE_URL } from "@/lib/site";
+import { InviteFriends } from "@/components/InviteFriends";
 export default function DownloadPage({ locale }: { locale: Locale }) {
   const ar = locale === "ar";
   const rows = ar
@@ -40,6 +41,7 @@ export default function DownloadPage({ locale }: { locale: Locale }) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {steps.map((step,i)=>(<div key={step} className="rounded-2xl border border-border/70 bg-muted/30 p-4"><p className="text-xl font-extrabold tabular-nums text-teal-500">{i+1}</p><p className="mt-1 text-sm text-muted-foreground">{step}</p></div>))}
           </div>
+          <InviteFriends locale={locale} className="mt-10 text-start" />
           <p className="mt-6 text-xs text-muted-foreground">{ar ? "المحادثات الخاصة مشفّرة من طرف لطرف؛ القنوات العامة ليست مشفّرة طرفياً بطبيعتها. نسخة آيفون قريباً." : "Private chats are end-to-end encrypted; public channels are not, by nature. iPhone version coming soon."}</p>
         </section>
       </main>

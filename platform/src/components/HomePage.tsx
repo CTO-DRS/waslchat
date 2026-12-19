@@ -53,9 +53,30 @@ export default function HomePage({ locale }: { locale: Locale }) {
   }, []);
   const [cat, setCat] = useState<Cat>("all");
   const [favs, setFavs] = useState<Set<number>>(new Set());
-  const shown = useMemo(() => FEATURES.map((f,i)=>({f,i})).filter(({f}) =>
+  const [favOnly, setFavOnly] = useState(false);
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  // Favourites survive reloads (this browser only, nothing leaves the device).
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("wasl-fav-features");
+      if (raw) setFavs(new Set(JSON.parse(raw).filter((n: unknown) => typeof n === "number")));
+    } catch {}
+  }, []);
+  const toggleFav = (i: number) => setFavs((prev) => {
+    const n = new Set(prev);
+    if (n.has(i)) n.delete(i); else n.add(i);
+    try { localStorage.setItem("wasl-fav-features", JSON.stringify([...n])); } catch {}
+    return n;
+  });
+  const toggleExpanded = (i: number) => setExpanded((prev) => {
+    const n = new Set(prev);
+    if (n.has(i)) n.delete(i); else n.add(i);
+    return n;
+  });
+  const shown = useMemo(() => FEATURES.map((f,i)=>({f,i})).filter(({f,i}) =>
     (cat === "all" || f.cat === cat) &&
-    (!query || (ar ? f.ar.join(" ") : f.en.join(" ")).toLowerCase().includes(query.toLowerCase()))), [cat, query, ar]);
+    (!favOnly || favs.has(i)) &&
+    (!query || (ar ? f.ar.join(" ") : f.en.join(" ")).toLowerCase().includes(query.toLowerCase()))), [cat, query, ar, favOnly, favs]);
   const stats = ar
     ? [["التشفير","256-بت"],["رمز الأمان","60 رقماً"],["إعلانات","صفر"]]
     : [["Encryption","256-bit"],["Safety number","60 digits"],["Ads","Zero"]];
@@ -106,7 +127,9 @@ export default function HomePage({ locale }: { locale: Locale }) {
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.22em] text-teal-600 dark:text-teal-300">{ar ? "استكشف وصل" : "Explore Wasl"}</p>
                 <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{ar ? "المميزات" : "Features"}
-                  <span className="ms-2.5 align-middle text-sm font-normal tabular-nums text-muted-foreground">{shown.length}</span>
+                  <span className="ms-2.5 align-middle text-sm font-normal tabular-nums text-muted-foreground" role="status">
+                    {ar ? `${shown.length} من ${FEATURES.length}` : `${shown.length} of ${FEATURES.length}`}
+                  </span>
                 </h2>
               </div>
               <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">{ar ? "صفِّ حسب ما يهمك — الخصوصية، المجتمعات، الذكاء، التنظيم أو المكالمات." : "Filter by what matters to you — privacy, communities, AI, organization or calls."}</p>
@@ -118,7 +141,8 @@ export default function HomePage({ locale }: { locale: Locale }) {
                   const active = cat === c.id;
                   const count = c.id === "all" ? FEATURES.length : FEATURES.filter((f) => f.cat === c.id).length;
                   return (
-                    <button key={c.id} type="button" aria-pressed={active} onClick={() => setCat(c.id)}
+                    <button key={c.id} type="button" aria-pressed={active}
+                      onClick={() => { setCat(c.id); if (c.id === "all") { setQuery(""); setFavOnly(false); } }}
                       className={`flex h-12 shrink-0 items-center gap-1.5 rounded-[20px] px-4 text-[13px] font-semibold whitespace-nowrap transition-all duration-300 ${active ? "wasl-grad text-white shadow-lg shadow-teal-500/30" : "text-muted-foreground hover:bg-teal-500/10 hover:text-foreground"}`}>
                       {ar ? c.ar : c.en}
                       <span className={`rounded-full px-1.5 py-px text-[11px] font-bold tabular-nums ${active ? "bg-white/25 text-white" : "bg-teal-500/10 text-teal-700 dark:text-teal-300"}`}>{count}</span>
@@ -127,11 +151,29 @@ export default function HomePage({ locale }: { locale: Locale }) {
                 })}
               </nav>
             </div>
+            {(query || favOnly) && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm" role="status">
+                <span className="text-muted-foreground">
+                  {ar ? `يُعرض الآن ${shown.length} من ${FEATURES.length}` : `Showing ${shown.length} of ${FEATURES.length}`}
+                  {query && (ar ? ` لبحث «${query}»` : ` for “${query}”`)}
+                  {favOnly && (ar ? " — المفضلة فقط" : " — favourites only")}
+                </span>
+                <button type="button" onClick={() => { setQuery(""); setFavOnly(false); setCat("all"); }}
+                  className="flex min-h-12 items-center rounded-full border border-teal-500/40 px-4 text-sm font-semibold text-teal-700 transition-colors hover:bg-teal-500/10 dark:text-teal-300">
+                  {ar ? "مسح البحث والتصفية ✕" : "Clear search & filters ✕"}
+                </button>
+              </div>
+            )}
+            <button type="button" aria-pressed={favOnly} onClick={() => setFavOnly((v) => !v)}
+              className={`mt-3 flex min-h-12 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors ${favOnly ? "wasl-grad border-transparent text-white shadow-lg shadow-teal-500/30" : "border-teal-500/30 text-teal-700 hover:bg-teal-500/10 dark:text-teal-300"}`}>
+              <span aria-hidden="true">♥</span>
+              {ar ? `المفضلة فقط (${favs.size})` : `Favourites only (${favs.size})`}
+            </button>
           </div>
           {shown.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed py-20 text-center">
               <h3 className="mt-4 text-lg font-semibold">{ar ? "لا نتائج" : "No results"}</h3>
-              <button type="button" onClick={() => { setQuery(""); setCat("all"); }} className="mt-5 h-12 rounded-full border px-5 hover:bg-accent">{ar ? "مسح التصفية" : "Clear filters"}</button>
+              <button type="button" onClick={() => { setQuery(""); setCat("all"); setFavOnly(false); }} className="mt-5 h-12 rounded-full border px-5 hover:bg-accent">{ar ? "مسح التصفية" : "Clear filters"}</button>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -143,13 +185,20 @@ export default function HomePage({ locale }: { locale: Locale }) {
                     <div className="relative">
                       <FeatureImage src={f.cat === "privacy" ? SECURITY_IMAGE_URL : HERO_IMAGE_URL} alt={title} hue={f.hue} pos={["50% 30%","50% 65%","30% 50%","70% 40%"][i % 4]} />
                       <span className="absolute start-2 top-2 z-10 rounded-full border border-white/10 bg-black/70 px-2 py-0.5 text-[11px] font-medium text-zinc-200">{ar ? CATS.find((c) => c.id === f.cat)?.ar : CATS.find((c) => c.id === f.cat)?.en}</span>
-                      <button type="button" aria-pressed={fav} aria-label={title} onClick={() => setFavs((p) => { const n = new Set(p); if (n.has(i)) n.delete(i); else n.add(i); return n; })}
-                        className="absolute end-2 top-2 z-10 grid size-12 place-items-center rounded-full border border-white/10 bg-black/70 text-zinc-300 transition-all hover:scale-110 hover:text-teal-400">
-                        <span className={fav ? "text-teal-500" : ""}>♥</span>
+                      <button type="button" aria-pressed={fav}
+                        aria-label={ar ? (fav ? `إزالة «${title}» من المفضلة` : `إضافة «${title}» إلى المفضلة`) : (fav ? `Remove “${title}” from favourites` : `Add “${title}” to favourites`)}
+                        title={ar ? (fav ? "في المفضلة — اضغط للإزالة" : "إضافة إلى المفضلة") : (fav ? "In favourites — tap to remove" : "Add to favourites")}
+                        onClick={() => toggleFav(i)}
+                        className="absolute end-2 top-2 z-10 flex min-h-12 items-center gap-1.5 rounded-full border border-white/10 bg-black/70 px-3.5 text-sm font-semibold text-zinc-100 transition-all hover:scale-105 hover:text-teal-300">
+                        <span aria-hidden="true" className={fav ? "text-teal-400" : ""}>♥</span>
+                        {ar ? "مفضلة" : "Favourite"}
                       </button>
                     </div>
                     <div className="space-y-2.5 p-4">
-                      <div className="flex items-center gap-3 rounded-2xl border border-border/70 bg-gradient-to-br from-teal-500/10 via-transparent to-cyan-500/10 p-2.5">
+                      <button type="button" aria-expanded={expanded.has(i)} aria-controls={`feature-details-${i}`}
+                        aria-label={ar ? `${expanded.has(i) ? "إخفاء" : "عرض"} تفاصيل «${title}»` : `${expanded.has(i) ? "Hide" : "Show"} details of “${title}”`}
+                        onClick={() => toggleExpanded(i)}
+                        className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-border/70 bg-gradient-to-br from-teal-500/10 via-transparent to-cyan-500/10 p-2.5 text-start transition-colors hover:border-teal-500/50">
                         <span className="grid size-12 shrink-0 place-items-center rounded-xl text-xl font-extrabold text-white shadow-md" style={{ background: `linear-gradient(135deg, hsl(${f.hue} 70% 45%), hsl(${f.hue + 25} 65% 30%))` }}>{title.slice(0, 1)}</span>
                         <div className="min-w-0 flex-1">
                           <h3 className="truncate text-[15px] leading-tight font-bold tracking-tight">{title}</h3>
@@ -157,9 +206,19 @@ export default function HomePage({ locale }: { locale: Locale }) {
                             <span className="font-semibold tabular-nums text-emerald-500 dark:text-emerald-400"><bdi dir="ltr">v{APP_VERSION}</bdi></span>
                           </div>
                         </div>
-                        <span className="shrink-0 text-muted-foreground" aria-hidden="true">{ar ? "‹" : "›"}</span>
-                      </div>
+                        <span className={`shrink-0 text-lg text-teal-600 transition-transform duration-300 dark:text-teal-300 ${expanded.has(i) ? "rotate-90 rtl:-rotate-90" : ""}`} aria-hidden="true">{ar ? "‹" : "›"}</span>
+                      </button>
                       <p className="line-clamp-2 min-h-[2.4rem] text-[13px] leading-snug text-muted-foreground">{desc}</p>
+                      {expanded.has(i) && (
+                        <div id={`feature-details-${i}`} className="rounded-2xl border border-teal-500/25 bg-teal-500/5 p-3.5">
+                          <p className="text-sm leading-relaxed text-foreground">{desc}</p>
+                          <p className="mt-2 text-xs font-semibold text-teal-700 dark:text-teal-300">
+                            {ar ? "التصنيف: " : "Category: "}
+                            {ar ? CATS.find((c) => c.id === f.cat)?.ar : CATS.find((c) => c.id === f.cat)?.en}
+                            {" · "}<bdi dir="ltr">v{APP_VERSION}</bdi>
+                          </p>
+                        </div>
+                      )}
                       <div className="flex flex-wrap gap-1.5 pt-0.5">
                         {f.tags.map((tag) => (<span key={tag} className="rounded-full bg-secondary px-2 py-0 text-[11px] font-medium text-secondary-foreground">{tag}</span>))}
                       </div>
