@@ -1,6 +1,6 @@
 import { CONTACT_EMAIL, PRIVACY_URL } from "@/lib/site";
-import { Backdrop, Footer, Header, type Locale } from "./SiteChrome";
-import { Glow, Reveal } from "./Interactive";
+import { Footer, Header, type Locale } from "./SiteChrome";
+import { Reveal } from "./Interactive";
 
 // Faithful summary of the live policy at waslchat.app/privacy/ (effective
 // 7 November 2026), condensed for the platform. The live full text remains
@@ -51,55 +51,40 @@ const c = {
 export default function PrivacyPage({ locale }: { locale: Locale }) {
   const t = c[locale];
   return (
-    <div className="relative min-h-screen">
+    <div>
       <Header locale={locale} />
-      <main>
-        <section className="relative overflow-hidden pb-16 pt-40 sm:pt-44 lg:pt-32">
-          <Backdrop />
-          <div aria-hidden="true" className="text-outline-faint pointer-events-none absolute -top-6 end-0 select-none text-[30vw] font-black leading-none lg:text-[15rem]">🛡️</div>
-          <div className="relative mx-auto max-w-5xl px-5 sm:px-8 lg:ps-36">
-            <p className="anim-rise text-sm font-black uppercase tracking-widest text-teal-300">🛡️ {t.eyebrow}</p>
-            <h1 className="anim-rise anim-rise-1 mt-8 max-w-3xl text-6xl font-black leading-[1.05] sm:text-8xl">{t.title}</h1>
-            <p className="anim-rise anim-rise-2 mt-6 leading-8 text-slate-400">{t.meta}</p>
-            <p className="glass-deep anim-rise anim-rise-3 mt-8 rounded-3xl border-teal-300/25 px-6 py-5 leading-8 text-slate-300">
-              {t.summaryNote}{" "}
-              <a href={PRIVACY_URL} className="font-black text-teal-300 hover:text-teal-200">{t.full}</a>
-            </p>
-            <nav aria-label={t.eyebrow} className="anim-rise anim-rise-4 mt-8 flex flex-wrap gap-2.5">
-              {t.sections.map(([title], i) => (
-                <a key={title} href={`#privacy-${i + 1}`} className="glass flex min-h-[52px] items-center rounded-2xl px-5 text-sm font-bold text-slate-200 transition hover:border-teal-300/60 hover:text-teal-100">
-                  <span className="text-gradient me-2 font-black">{i + 1}</span>{title}
-                </a>
-              ))}
-            </nav>
+      <main className="wrap pb-16 pt-10 sm:pt-14">
+        <Reveal>
+          <p className="meta">🛡️ {t.eyebrow}</p>
+          <h1 className="mt-2 text-3xl font-extrabold leading-tight sm:text-4xl">{t.title}</h1>
+          <p className="mt-3 leading-7 text-[#9aa0ae]">{t.meta}</p>
+          <div className="card mt-6 p-5 leading-8 text-[#c5cad5]">
+            {t.summaryNote}{" "}
+            <a href={PRIVACY_URL} className="font-bold text-fuchsia-300 hover:text-fuchsia-200">{t.full}</a>
           </div>
-        </section>
-        <section className="relative pb-24">
-          <div className="mx-auto max-w-5xl space-y-6 px-5 sm:px-8 lg:ps-36">
-            {t.sections.map(([title, body], i) => (
-              <Reveal key={title} delay={Math.min(i, 3) * 70} className={i % 2 ? "sm:ms-16" : "sm:me-16"}>
-                <Glow className="glass card-hover scroll-mt-28 rounded-[2.4rem_0.8rem_2.4rem_0.8rem] p-8 sm:p-10">
-                  <article id={`privacy-${i + 1}`} className="scroll-mt-28">
-                    <h2 className="flex items-baseline gap-3 text-2xl font-black">
-                      <span className="text-gradient text-4xl" aria-hidden="true">{i + 1}</span>{title}
-                    </h2>
-                    <p className="mt-3 leading-9 text-slate-300">{body}</p>
-                  </article>
-                </Glow>
-              </Reveal>
+          <nav aria-label={t.eyebrow} className="mt-6 flex flex-wrap gap-2">
+            {t.sections.map(([title], i) => (
+              <a key={title} href={`#privacy-${i + 1}`} className="pill !min-h-[48px]">
+                <span className="grad-text me-2 font-extrabold">{i + 1}</span>{title}
+              </a>
             ))}
-            <p className="pt-4 text-center">
-              <a href={PRIVACY_URL} className="inline-flex min-h-[56px] items-center font-black text-teal-200 underline decoration-teal-300/60 decoration-2 underline-offset-8">{t.full}</a>
-            </p>
-            <nav aria-label={t.eyebrow} className="anim-rise anim-rise-4 mt-8 flex flex-wrap gap-2.5">
-              {t.sections.map(([title], i) => (
-                <a key={title} href={`#privacy-${i + 1}`} className="glass flex min-h-[52px] items-center rounded-2xl px-5 text-sm font-bold text-slate-200 transition hover:border-teal-300/60 hover:text-teal-100">
-                  <span className="text-gradient me-2 font-black">{i + 1}</span>{title}
-                </a>
-              ))}
-            </nav>
-          </div>
-        </section>
+          </nav>
+        </Reveal>
+        <div className="mt-8 grid gap-3">
+          {t.sections.map(([title, body], i) => (
+            <Reveal key={title} delay={Math.min(i, 3) * 60}>
+              <article id={`privacy-${i + 1}`} className="card scroll-mt-24 p-6">
+                <h2 className="flex items-baseline gap-3 text-xl font-extrabold">
+                  <span className="grad-text" aria-hidden="true">{i + 1}</span>{title}
+                </h2>
+                <p className="mt-2 leading-8 text-[#c5cad5]">{body}</p>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+        <p className="pt-8 text-center">
+          <a href={PRIVACY_URL} className="btn2">{t.full}</a>
+        </p>
       </main>
       <Footer locale={locale} />
     </div>
