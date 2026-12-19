@@ -54,11 +54,12 @@ export default function PrivacyPage({ locale }: { locale: Locale }) {
     <div className="relative min-h-screen">
       <Header locale={locale} />
       <main>
-        <section className="relative overflow-hidden pb-14 pt-36 sm:pt-44">
+        <section className="relative overflow-hidden pb-16 pt-40 sm:pt-44 lg:pt-32">
           <Backdrop />
-          <div className="relative mx-auto max-w-4xl px-4 sm:px-6">
+          <div aria-hidden="true" className="text-outline-faint pointer-events-none absolute -top-6 end-0 select-none text-[30vw] font-black leading-none lg:text-[15rem]">🛡️</div>
+          <div className="relative mx-auto max-w-5xl px-5 sm:px-8 lg:ps-36">
             <p className="anim-rise text-sm font-black uppercase tracking-widest text-teal-300">🛡️ {t.eyebrow}</p>
-            <h1 className="anim-rise anim-rise-1 mt-3 text-5xl font-black leading-tight sm:text-7xl">{t.title}</h1>
+            <h1 className="anim-rise anim-rise-1 mt-8 max-w-3xl text-6xl font-black leading-[1.05] sm:text-8xl">{t.title}</h1>
             <p className="anim-rise anim-rise-2 mt-6 leading-8 text-slate-400">{t.meta}</p>
             <p className="glass-deep anim-rise anim-rise-3 mt-8 rounded-3xl border-teal-300/25 px-6 py-5 leading-8 text-slate-300">
               {t.summaryNote}{" "}
@@ -66,7 +67,7 @@ export default function PrivacyPage({ locale }: { locale: Locale }) {
             </p>
             <nav aria-label={t.eyebrow} className="anim-rise anim-rise-4 mt-8 flex flex-wrap gap-2.5">
               {t.sections.map(([title], i) => (
-                <a key={title} href={`#privacy-${i + 1}`} className="glass flex min-h-[48px] items-center rounded-full px-4 text-sm font-bold text-slate-200 transition hover:border-teal-300/60 hover:text-teal-100">
+                <a key={title} href={`#privacy-${i + 1}`} className="glass flex min-h-[52px] items-center rounded-2xl px-5 text-sm font-bold text-slate-200 transition hover:border-teal-300/60 hover:text-teal-100">
                   <span className="text-gradient me-2 font-black">{i + 1}</span>{title}
                 </a>
               ))}
@@ -74,10 +75,10 @@ export default function PrivacyPage({ locale }: { locale: Locale }) {
           </div>
         </section>
         <section className="relative pb-24">
-          <div className="mx-auto max-w-4xl space-y-5 px-4 sm:px-6">
+          <div className="mx-auto max-w-5xl space-y-6 px-5 sm:px-8 lg:ps-36">
             {t.sections.map(([title, body], i) => (
-              <Reveal key={title} delay={Math.min(i, 3) * 70}>
-                <Glow className="glass card-hover scroll-mt-28 rounded-[1.9rem] p-7 sm:p-9">
+              <Reveal key={title} delay={Math.min(i, 3) * 70} className={i % 2 ? "sm:ms-16" : "sm:me-16"}>
+                <Glow className="glass card-hover scroll-mt-28 rounded-[2.4rem_0.8rem_2.4rem_0.8rem] p-8 sm:p-10">
                   <article id={`privacy-${i + 1}`} className="scroll-mt-28">
                     <h2 className="flex items-baseline gap-3 text-2xl font-black">
                       <span className="text-gradient text-4xl" aria-hidden="true">{i + 1}</span>{title}
@@ -88,11 +89,11 @@ export default function PrivacyPage({ locale }: { locale: Locale }) {
               </Reveal>
             ))}
             <p className="pt-4 text-center">
-              <a href={PRIVACY_URL} className="glass inline-flex min-h-[56px] items-center rounded-full px-8 font-black text-teal-200 transition hover:border-teal-300/60">{t.full}</a>
+              <a href={PRIVACY_URL} className="inline-flex min-h-[56px] items-center font-black text-teal-200 underline decoration-teal-300/60 decoration-2 underline-offset-8">{t.full}</a>
             </p>
             <nav aria-label={t.eyebrow} className="anim-rise anim-rise-4 mt-8 flex flex-wrap gap-2.5">
               {t.sections.map(([title], i) => (
-                <a key={title} href={`#privacy-${i + 1}`} className="glass flex min-h-[48px] items-center rounded-full px-4 text-sm font-bold text-slate-200 transition hover:border-teal-300/60 hover:text-teal-100">
+                <a key={title} href={`#privacy-${i + 1}`} className="glass flex min-h-[52px] items-center rounded-2xl px-5 text-sm font-bold text-slate-200 transition hover:border-teal-300/60 hover:text-teal-100">
                   <span className="text-gradient me-2 font-black">{i + 1}</span>{title}
                 </a>
               ))}

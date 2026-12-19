@@ -97,92 +97,116 @@ export function Header({ locale }: { locale: Locale }) {
     return () => removeEventListener("scroll", onScroll);
   }, []);
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#03060d]/78 backdrop-blur-2xl">
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-white/5">
-        <div className="h-full bg-gradient-to-l from-teal-300 via-sky-400 to-violet-400 transition-[width] duration-150" style={{ width: `${progress * 100}%` }} />
+    <>
+      {/* vertical reading-progress spine on the far edge */}
+      <div aria-hidden="true" className="fixed end-0 top-0 z-[60] h-full w-[3px] bg-white/5">
+        <div className="w-full bg-gradient-to-b from-lime-300 via-teal-300 to-violet-400" style={{ height: `${progress * 100}%` }} />
       </div>
-      <div className="mx-auto flex min-h-[74px] max-w-7xl items-center gap-3 px-4 sm:px-6">
-        <a href={t.homeHref} className="flex min-h-[52px] items-center gap-3" aria-label={t.brand}>
-          <Logo size={44} />
-          <span className="leading-tight">
-            <span className="block text-lg font-black tracking-tight">{t.brand}</span>
-            <span className="block text-xs font-semibold text-teal-300/90">{t.tagline}</span>
+
+      {/* floating side rail (desktop) / floating islands (mobile) — no top bar */}
+      <header className="fixed start-3 top-3 z-50 lg:start-5 lg:top-5">
+        <div className="glass-deep flex items-center gap-3 rounded-[1.6rem] p-2.5 pe-4 shadow-2xl shadow-black/60 lg:flex-col lg:rounded-[2rem] lg:px-2.5 lg:py-4">
+          <a href={t.homeHref} aria-label={t.brand} className="block rotate-[-6deg] transition hover:rotate-0">
+            <Logo size={46} />
+          </a>
+          <span className="leading-none lg:hidden">
+            <span className="block text-base font-black">{t.brand}</span>
+            <span className="mt-1 block text-[11px] font-bold text-lime-300">{t.tagline}</span>
           </span>
-        </a>
-        <nav aria-label={t.brand} className="mx-auto hidden items-center gap-0.5 xl:flex">
-          {t.nav.map(([label, href]) => (
-            <a key={href} href={href} className="flex min-h-[48px] items-center rounded-full px-3.5 text-sm font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white">
-              {label}
-            </a>
-          ))}
-        </nav>
-        <div className="ms-auto flex items-center gap-2 xl:ms-0">
-          <a href={t.langHref} hrefLang={locale === "ar" ? "en" : "ar"} className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full border border-white/15 px-3 text-sm font-bold text-slate-200 transition hover:border-teal-300/60 hover:text-teal-200">
-            {t.langLabel}
-          </a>
-          <a href={APK_DOWNLOAD_URL} className="anim-pulse-ring hidden min-h-[48px] items-center rounded-full bg-gradient-to-l from-teal-300 via-sky-400 to-violet-400 px-5 text-sm font-black text-[#04211c] transition hover:brightness-110 sm:flex">
-            ⬇ {t.download}
-          </a>
+          <span aria-hidden="true" className="vertical-text hidden text-sm font-black tracking-[.35em] text-slate-300 lg:block">
+            {t.brand} · WASL
+          </span>
+          <span aria-hidden="true" className="hidden h-16 w-px bg-gradient-to-b from-transparent via-teal-300/60 to-transparent lg:block" />
           <button
             type="button"
             aria-expanded={open}
             aria-label={t.menu}
             onClick={() => setOpen((v) => !v)}
-            className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full border border-white/15 text-xl text-slate-100 xl:hidden"
+            className="glass flex min-h-[48px] text-teal-200 min-w-[48px] items-center justify-center rounded-2xl text-xl font-black shadow-lg shadow-black/40 transition hover:rotate-6"
           >
             {open ? "✕" : "☰"}
           </button>
+          <a href={t.langHref} hrefLang={locale === "ar" ? "en" : "ar"} className="hidden min-h-[48px] items-center justify-center rounded-2xl border border-white/15 px-2 text-xs font-black text-slate-200 transition hover:border-lime-300/70 hover:text-lime-200 lg:flex lg:[writing-mode:vertical-rl]">
+            {t.langLabel}
+          </a>
         </div>
-      </div>
+        <a href={t.langHref} hrefLang={locale === "ar" ? "en" : "ar"} className="glass mt-2 flex min-h-[48px] w-fit items-center rounded-2xl px-4 text-sm font-black text-slate-100 lg:hidden">
+          {t.langLabel}
+        </a>
+      </header>
+
+      {/* full overlay menu with giant numbered links */}
       {open ? (
-        <nav aria-label={t.menu} className="tab-panel border-t border-white/10 bg-[#03060d]/95 px-4 pb-5 pt-2 backdrop-blur-2xl xl:hidden">
-          {t.nav.map(([label, href]) => (
-            <a key={href} href={href} onClick={() => setOpen(false)} className="flex min-h-[52px] items-center rounded-2xl px-4 font-bold text-slate-200 transition hover:bg-white/10 hover:text-white">
-              {label}
+        <div className="tab-panel fixed inset-0 z-40 overflow-y-auto bg-[#02040a]/92 backdrop-blur-2xl">
+          <Backdrop />
+          <nav aria-label={t.menu} className="relative mx-auto max-w-4xl px-6 pb-40 pt-32 lg:ps-32">
+            {t.nav.map(([label, href], i) => (
+              <a key={href} href={href} onClick={() => setOpen(false)} className="group flex min-h-[64px] items-baseline gap-4 border-b border-white/10 py-2 transition hover:border-lime-300/60">
+                <span className="text-outline text-3xl font-black" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <span className="text-4xl font-black text-slate-100 transition group-hover:translate-x-2 group-hover:text-lime-200 sm:text-5xl">{label}</span>
+                <span aria-hidden="true" className="ms-auto text-2xl text-teal-300 opacity-0 transition group-hover:opacity-100">↗</span>
+              </a>
+            ))}
+            <a href={WEB_APP_URL} className="mt-8 inline-flex min-h-[56px] items-center gap-3 text-xl font-black text-teal-300 underline decoration-lime-300 decoration-4 underline-offset-8">
+              {t.web} ↗
             </a>
-          ))}
-          <a href={APK_DOWNLOAD_URL} className="mt-3 flex min-h-[56px] items-center justify-center rounded-full bg-gradient-to-l from-teal-300 via-sky-400 to-violet-400 font-black text-[#04211c]">
+          </nav>
+        </div>
+      ) : null}
+
+      {/* smart sticky download dock — the download button lives here */}
+      <div className="anim-dock fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl sm:bottom-5">
+        <div className="glass-deep dock-shadow clip-ticket flex items-stretch overflow-hidden">
+          <div className="flex min-w-0 flex-1 flex-col justify-center px-5 py-3">
+            <span className="truncate text-sm font-black" dir="ltr">wasl_chat.apk</span>
+            <span className="mt-0.5 text-xs font-bold text-slate-400" dir="ltr">{APP_VERSION} · {APK_SIZE} · Android</span>
+          </div>
+          <span aria-hidden="true" className="perforation my-3" />
+          <a href={WEB_APP_URL} aria-label={t.web} className="flex min-w-[52px] items-center justify-center text-xl text-teal-300 transition hover:bg-white/10">🌐</a>
+          <a href={APK_DOWNLOAD_URL} className="acid btn-beam flex min-h-[64px] items-center gap-2 px-5 text-base font-black text-[#0a1f05] transition hover:brightness-110 sm:px-7 sm:text-lg">
             ⬇ {t.download}
           </a>
-        </nav>
-      ) : null}
-    </header>
+        </div>
+      </div>
+    </>
   );
 }
 
 export function Footer({ locale }: { locale: Locale }) {
   const t = chrome[locale];
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-black/50">
-      <div aria-hidden="true" className="aurora absolute inset-x-0 top-0 h-40 opacity-40 blur-2xl" />
-      <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
-        <div>
-          <div className="flex items-center gap-3"><Logo size={50} /><span className="text-2xl font-black">{t.brand}</span></div>
-          <p className="mt-5 max-w-md leading-8 text-slate-400">{t.rights}</p>
-          <p className="mt-4 text-sm font-bold text-teal-300">{t.footerNote}</p>
-          <p className="mt-2 text-sm text-slate-500">{t.made}</p>
+    <footer className="relative overflow-hidden border-t border-white/10 bg-black/60 pb-36">
+      <div aria-hidden="true" className="aurora absolute inset-x-0 top-0 h-44 opacity-40 blur-2xl" />
+      <div aria-hidden="true" className="text-outline-faint pointer-events-none absolute -top-8 end-0 select-none text-[26vw] font-black leading-none">
+        {locale === "ar" ? "وصل" : "WASL"}
+      </div>
+      <div className="relative mx-auto grid max-w-7xl gap-12 px-5 pt-20 sm:px-8 lg:ps-32 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        <div className="-rotate-1">
+          <div className="flex items-center gap-3"><span className="-rotate-6"><Logo size={54} /></span><span className="text-3xl font-black">{t.brand}</span></div>
+          <p className="mt-5 max-w-md text-lg leading-9 text-slate-400">{t.rights}</p>
+          <p className="mt-4 inline-block -rotate-1 border border-lime-300/40 px-3 py-1 text-sm font-bold text-lime-200">{t.footerNote}</p>
+          <p className="mt-3 text-sm text-slate-500">{t.made}</p>
         </div>
-        <nav aria-label={t.colProduct} className="flex flex-col items-start gap-1">
-          <h3 className="mb-2 text-sm font-black uppercase tracking-widest text-slate-500">{t.colProduct}</h3>
-          {t.nav.slice(0, 5).map(([label, href]) => (
-            <a key={href} className="flex min-h-[48px] items-center text-slate-300 transition hover:text-teal-200" href={href}>{label}</a>
+        <nav aria-label={t.colProduct} className="flex flex-col items-start gap-1 md:translate-y-8">
+          <h3 className="mb-2 text-sm font-black uppercase tracking-widest text-lime-300">{t.colProduct}</h3>
+          {t.nav.slice(0, 5).map(([label, href], i) => (
+            <a key={href} className="flex min-h-[48px] items-center gap-2 text-slate-300 transition hover:text-teal-200" href={href}>
+              <span className="text-outline text-lg font-black" aria-hidden="true">{i + 1}</span>{label}
+            </a>
           ))}
         </nav>
         <nav aria-label={t.colTrust} className="flex flex-col items-start gap-1">
-          <h3 className="mb-2 text-sm font-black uppercase tracking-widest text-slate-500">{t.colTrust}</h3>
+          <h3 className="mb-2 text-sm font-black uppercase tracking-widest text-teal-300">{t.colTrust}</h3>
           <a className="flex min-h-[48px] items-center text-slate-300 transition hover:text-teal-200" href={t.privacyHref}>{t.privacy}</a>
           <a className="flex min-h-[48px] items-center text-slate-300 transition hover:text-teal-200" href={`mailto:${CONTACT_EMAIL}`}>{t.contact}: {CONTACT_EMAIL}</a>
           <a className="flex min-h-[48px] items-center text-slate-300 transition hover:text-teal-200" href={t.langHref}>{t.langLabel}</a>
         </nav>
-        <nav aria-label={t.colStart} className="flex flex-col items-start gap-1">
-          <h3 className="mb-2 text-sm font-black uppercase tracking-widest text-slate-500">{t.colStart}</h3>
-          <a className="flex min-h-[48px] items-center font-black text-teal-300 transition hover:text-teal-200" href={APK_DOWNLOAD_URL}>⬇ {t.download}</a>
+        <nav aria-label={t.colStart} className="flex flex-col items-start gap-1 md:translate-y-8">
+          <h3 className="mb-2 text-sm font-black uppercase tracking-widest text-violet-300">{t.colStart}</h3>
+          <a className="flex min-h-[48px] items-center font-black text-lime-300 transition hover:text-lime-200" href={APK_DOWNLOAD_URL}>⬇ {t.download}</a>
           <a className="flex min-h-[48px] items-center text-slate-300 transition hover:text-teal-200" href={t.downloadHref}>{t.nav[5][0]}</a>
           <a className="flex min-h-[48px] items-center text-slate-300 transition hover:text-teal-200" href={WEB_APP_URL}>{t.web}</a>
         </nav>
-      </div>
-      <div aria-hidden="true" className="pointer-events-none relative select-none overflow-hidden pb-2 text-center text-[19vw] font-black leading-[.78] tracking-tight text-white/[.045]">
-        {locale === "ar" ? "وصل" : "WASL"}
       </div>
     </footer>
   );

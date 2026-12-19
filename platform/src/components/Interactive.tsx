@@ -164,9 +164,9 @@ export function FeatureTabs({ tabs, label }: { tabs: Tab[]; label: string }) {
             aria-selected={i === active}
             aria-controls={`panel-${tab.id}`}
             onClick={() => setActive(i)}
-            className={`flex min-h-[52px] items-center gap-2 rounded-full px-5 font-black transition ${
+            className={`flex min-h-[56px] -skew-x-6 items-center gap-2 rounded-2xl px-6 font-black transition ${
               i === active
-                ? "bg-gradient-to-l from-teal-300 via-sky-400 to-violet-400 text-[#04211c] shadow-lg shadow-teal-500/30"
+                ? "acid text-[#0a1f05] shadow-lg shadow-teal-500/25"
                 : "glass text-slate-200 hover:border-teal-300/60 hover:text-teal-200"
             }`}
           >
@@ -179,7 +179,7 @@ export function FeatureTabs({ tabs, label }: { tabs: Tab[]; label: string }) {
         role="tabpanel"
         id={`panel-${t.id}`}
         aria-labelledby={`tab-${t.id}`}
-        className="tab-panel glass-deep mt-8 grid items-center gap-10 overflow-hidden rounded-[2.2rem] p-8 sm:p-12 lg:grid-cols-2"
+        className="tab-panel glass-deep mt-10 grid items-center gap-12 overflow-hidden rounded-[3rem_1rem_3rem_1rem] p-8 sm:p-14 lg:grid-cols-2"
       >
         <div>
           <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-teal-400/30 to-violet-500/30 text-4xl" aria-hidden="true">{t.icon}</span>
@@ -253,9 +253,9 @@ export function AiDemo({ prompts }: { prompts: { q: string; a: string }[] }) {
             key={p.q}
             onClick={() => setActive(i)}
             aria-pressed={i === active}
-            className={`flex min-h-[52px] items-center rounded-full px-5 font-black transition ${
+            className={`flex min-h-[56px] items-center rounded-2xl px-6 font-black transition ${
               i === active
-                ? "bg-gradient-to-l from-violet-400 to-sky-400 text-[#14082e] shadow-lg shadow-violet-500/30"
+                ? "bg-violet-300 text-[#14082e] shadow-lg shadow-violet-500/25"
                 : "glass text-slate-200 hover:border-violet-300/60 hover:text-violet-200"
             }`}
           >
@@ -263,7 +263,7 @@ export function AiDemo({ prompts }: { prompts: { q: string; a: string }[] }) {
           </button>
         ))}
       </div>
-      <p key={active} className="tab-panel glass mt-6 rounded-3xl border-violet-300/25 px-6 py-5 text-lg font-semibold leading-9 text-violet-50">
+      <p key={active} className="tab-panel glass mt-8 rounded-[2rem_0.6rem_2rem_0.6rem] border-violet-300/25 px-8 py-7 text-lg font-semibold leading-9 text-violet-50">
         {prompts[active].a}
       </p>
     </div>
