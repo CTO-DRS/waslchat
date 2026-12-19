@@ -137,6 +137,14 @@ export async function validSession(): Promise<Session | null> {
   return s;
 }
 
+// Update the signed-in user's user_metadata (display name etc.).
+// Supabase merges the given keys into the existing metadata.
+export async function updateUserMetadata(token: string, data: Record<string, unknown>) {
+  return authFetch("/user", {
+    method: "PUT", body: JSON.stringify({ data }),
+  }, token);
+}
+
 // Set a new password with a recovery (or any signed-in) session token.
 export async function updatePassword(token: string, password: string) {
   return authFetch("/user", {

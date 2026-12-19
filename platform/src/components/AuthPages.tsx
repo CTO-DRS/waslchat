@@ -4,8 +4,9 @@ import { SiteChrome, type Locale } from "@/components/SiteChrome";
 import {
   supabaseConfigured, signIn, signUp, recover, getUser, signOut,
   googleUrl, githubUrl, magicLink, validSession, updatePassword,
-  isRecoveryHash, captureHashSession, type Session,
+  updateUserMetadata, isRecoveryHash, captureHashSession, type Session,
 } from "@/lib/supabase";
+import { InviteFriends } from "@/components/InviteFriends";
 
 const t = {
   ar: {
@@ -38,6 +39,20 @@ const t = {
     resetMismatch: "كلمتا المرور غير متطابقتين.",
     resetExpired: "رابط الاسترجاع منتهٍ أو غير صالح. اطلب رابطاً جديداً من صفحة الدخول.",
     goAccount: "الذهاب إلى حسابي",
+    emailPh: "name@example.com", passwordPh: "••••••••",
+    displayName: "الاسم الظاهر", displayNamePh: "اسمك الذي يراه الناس",
+    saveName: "حفظ الاسم", nameSaved: "تم حفظ الاسم الظاهر ✓",
+    nameEmpty: "اكتب اسماً أولاً.",
+    memberSince: "عضو منذ", emailConfirmed: "البريد مؤكّد", emailUnconfirmed: "البريد غير مؤكّد بعد",
+    signInMethods: "طرق الدخول المرتبطة",
+    changePassword: "تغيير كلمة المرور",
+    currentPassword: "كلمة المرور الحالية",
+    changePasswordHint: "نتحقق من كلمة مرورك الحالية أولاً قبل تعيين الجديدة. إن دخلت عبر Google أو GitHub أو رابط سحري وليس لديك كلمة مرور، استخدم «نسيت كلمة المرور؟» في صفحة الدخول لتعيين واحدة.",
+    passwordChanged: "تم تغيير كلمة المرور ✓",
+    errCurrentPassword: "كلمة المرور الحالية غير صحيحة، أو لا توجد كلمة مرور لهذا الحساب بعد.",
+    exportData: "تصدير بيانات حسابي (JSON)",
+    exportHint: "ملف يُنزَّل على جهازك فيه بيانات حسابك الظاهرة هنا فقط — بلا رموز جلسة وبلا محتوى محادثات.",
+    accountData: "بيانات حسابي",
   },
   en: {
     login: "Sign in", register: "Create account", account: "My account",
@@ -69,6 +84,20 @@ const t = {
     resetMismatch: "Passwords do not match.",
     resetExpired: "This recovery link is expired or invalid. Request a new one from the sign-in page.",
     goAccount: "Go to my account",
+    emailPh: "name@example.com", passwordPh: "••••••••",
+    displayName: "Display name", displayNamePh: "The name people see",
+    saveName: "Save name", nameSaved: "Display name saved ✓",
+    nameEmpty: "Type a name first.",
+    memberSince: "Member since", emailConfirmed: "Email confirmed", emailUnconfirmed: "Email not confirmed yet",
+    signInMethods: "Linked sign-in methods",
+    changePassword: "Change password",
+    currentPassword: "Current password",
+    changePasswordHint: "We verify your current password first. If you signed in with Google, GitHub or a magic link and have no password yet, use “Forgot your password?” on the sign-in page to set one.",
+    passwordChanged: "Password changed ✓",
+    errCurrentPassword: "Current password is incorrect, or this account has no password yet.",
+    exportData: "Export my account data (JSON)",
+    exportHint: "A file downloaded to your device with the account data shown here only — no session tokens, no chat content.",
+    accountData: "My account data",
   },
 };
 
@@ -87,7 +116,9 @@ function Shell({ locale, title, children }: { locale: Locale; title: string; chi
   );
 }
 
-const inputCls = "mt-1.5 h-12 w-full rounded-2xl border border-border/70 bg-muted/50 px-4 text-base outline-none transition-all focus:border-teal-500/60 focus:bg-background focus:shadow-[0_0_0_4px_rgba(20,184,166,0.15)]";
+// Explicit text/placeholder/caret colours in both themes (see globals.css
+// for the autofill half of the white-on-white fix).
+const inputCls = "mt-1.5 h-12 w-full rounded-2xl border border-border/70 bg-muted/50 px-4 text-base text-foreground caret-teal-500 outline-none transition-all placeholder:text-muted-foreground focus:border-teal-500/60 focus:bg-background focus:shadow-[0_0_0_4px_rgba(20,184,166,0.15)]";
 const primaryCls = "wasl-grad wasl-shine flex h-12 w-full items-center justify-center rounded-full text-base font-bold text-white shadow-lg shadow-teal-500/35 transition-transform hover:scale-[1.02] active:scale-95 disabled:opacity-60";
 const ghostCls = "flex h-12 w-full items-center justify-center rounded-full border text-base font-semibold transition-colors hover:border-teal-500/50 hover:text-teal-600 dark:hover:text-teal-300 disabled:opacity-60";
 
@@ -176,11 +207,11 @@ function AuthForm({ locale, mode }: { locale: Locale; mode: "login" | "register"
     <Shell locale={locale} title={mode === "login" ? s.login : s.register}>
       <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
         <label className="text-sm font-medium">{s.email}
-          <input type="email" required autoComplete="email" dir="ltr" value={email}
+          <input type="email" required autoComplete="email" dir="ltr" placeholder={s.emailPh} value={email}
             onChange={(e) => setEmail(e.target.value)} className={inputCls} />
         </label>
         <label className="text-sm font-medium">{s.password}
-          <input type="password" required minLength={mode === "register" ? 8 : 6}
+          <input type="password" required placeholder={s.passwordPh} minLength={mode === "register" ? 8 : 6}
             autoComplete={mode === "login" ? "current-password" : "new-password"}
             value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} />
         </label>
@@ -276,11 +307,11 @@ export function ResetPasswordPage({ locale }: { locale: Locale }) {
           {ready === "ok" && !done && (
             <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
               <label className="text-sm font-medium">{s.newPassword}
-                <input type="password" required minLength={8} autoComplete="new-password"
+                <input type="password" required minLength={8} autoComplete="new-password" placeholder={s.passwordPh}
                   value={pw} onChange={(e) => setPw(e.target.value)} className={inputCls} />
               </label>
               <label className="text-sm font-medium">{s.confirmPassword}
-                <input type="password" required minLength={8} autoComplete="new-password"
+                <input type="password" required minLength={8} autoComplete="new-password" placeholder={s.passwordPh}
                   value={pw2} onChange={(e) => setPw2(e.target.value)} className={inputCls} />
               </label>
               {msg && <p role="status" className="rounded-2xl border border-teal-500/30 bg-teal-500/10 p-3 text-sm">{msg}</p>}
@@ -347,22 +378,114 @@ function DeveloperSection({ locale }: { locale: Locale }) {
   );
 }
 
+type AccountUser = {
+  id?: string; email?: string; phone?: string;
+  created_at?: string; last_sign_in_at?: string;
+  email_confirmed_at?: string | null;
+  user_metadata?: Record<string, unknown>;
+  app_metadata?: { provider?: string; providers?: string[] };
+  identities?: { provider?: string; created_at?: string; last_sign_in_at?: string }[];
+};
+
 export function AccountPage({ locale }: { locale: Locale }) {
   const s = t[locale]; const base = locale === "ar" ? "" : "/en";
   const [state, setState] = useState<"loading" | "in" | "out">("loading");
   const [email, setEmail] = useState(""); const [session, setSession] = useState<Session | null>(null);
+  const [user, setUser] = useState<AccountUser | null>(null);
+  const [name, setName] = useState("");
+  const [nameMsg, setNameMsg] = useState(""); const [nameBusy, setNameBusy] = useState(false);
+  const [curPw, setCurPw] = useState(""); const [newPw, setNewPw] = useState(""); const [newPw2, setNewPw2] = useState("");
+  const [pwMsg, setPwMsg] = useState(""); const [pwBusy, setPwBusy] = useState(false);
 
   useEffect(() => {
     (async () => {
       const sess = await validSession();
       if (!sess || !supabaseConfigured) { setState("out"); return; }
       try {
-        const user = await getUser(sess.access_token);
-        setEmail(user?.email ?? sess.user?.email ?? "");
+        const u = (await getUser(sess.access_token)) as AccountUser;
+        setUser(u);
+        setEmail(u?.email ?? sess.user?.email ?? "");
+        const meta = u?.user_metadata ?? {};
+        setName(String(meta.display_name ?? meta.full_name ?? meta.name ?? ""));
         setSession(sess); setState("in");
       } catch { setState("out"); }
     })();
   }, []);
+
+  async function saveName(e: FormEvent) {
+    e.preventDefault(); setNameMsg("");
+    const value = name.trim();
+    if (!value) { setNameMsg(s.nameEmpty); return; }
+    if (!session) return;
+    setNameBusy(true);
+    try {
+      // Both common keys, so the app and OAuth-created profiles agree.
+      const updated = (await updateUserMetadata(session.access_token, {
+        display_name: value, full_name: value,
+      })) as AccountUser;
+      setUser(updated); setNameMsg(s.nameSaved);
+    } catch (err) { setNameMsg(authErrorMessage(err, s)); }
+    finally { setNameBusy(false); }
+  }
+
+  async function changePassword(e: FormEvent) {
+    e.preventDefault(); setPwMsg("");
+    if (newPw !== newPw2) { setPwMsg(s.resetMismatch); return; }
+    setPwBusy(true);
+    try {
+      // Re-verify the current password first: a stolen session alone must
+      // not be enough to lock the owner out. signIn also refreshes the
+      // stored session with the fresh token we then use for the update.
+      let fresh: Session;
+      try {
+        fresh = await signIn(email.trim(), curPw);
+      } catch {
+        setPwMsg(s.errCurrentPassword); return;
+      }
+      await updatePassword(fresh.access_token, newPw);
+      setSession(fresh);
+      setCurPw(""); setNewPw(""); setNewPw2("");
+      setPwMsg(s.passwordChanged);
+    } catch (err) { setPwMsg(authErrorMessage(err, s)); }
+    finally { setPwBusy(false); }
+  }
+
+  function exportData() {
+    if (!user) return;
+    // Only what this page can already see about the account. No session
+    // tokens, no chat content (that never passes through this client).
+    const payload = {
+      exported_at: new Date().toISOString(),
+      account: {
+        id: user.id ?? null,
+        email: user.email ?? email ?? null,
+        phone: user.phone || null,
+        created_at: user.created_at ?? null,
+        last_sign_in_at: user.last_sign_in_at ?? null,
+        email_confirmed_at: user.email_confirmed_at ?? null,
+        display_name: name.trim() || null,
+        user_metadata: user.user_metadata ?? {},
+        providers: user.app_metadata?.providers ?? (user.app_metadata?.provider ? [user.app_metadata.provider] : []),
+        identities: (user.identities ?? []).map((i) => ({
+          provider: i.provider ?? null,
+          created_at: i.created_at ?? null,
+          last_sign_in_at: i.last_sign_in_at ?? null,
+        })),
+      },
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "waslchat-account.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  const providers = user?.app_metadata?.providers
+    ?? (user?.app_metadata?.provider ? [user.app_metadata.provider] : []);
+  const memberSince = user?.created_at
+    ? new Intl.DateTimeFormat(locale === "ar" ? "ar" : "en", { dateStyle: "medium" }).format(new Date(user.created_at))
+    : "";
 
   return (
     <Shell locale={locale} title={s.account}>
@@ -378,11 +501,65 @@ export function AccountPage({ locale }: { locale: Locale }) {
         <div className="mt-6 flex flex-col gap-4">
           <div className="rounded-2xl border border-teal-500/30 bg-teal-500/10 p-4">
             <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{s.signedInAs}</p>
+            {name.trim() && <p className="mt-1 text-lg font-extrabold">{name.trim()}</p>}
             <p dir="ltr" className="mt-1 break-all text-base font-bold">{email}</p>
             <p className="mt-2 inline-flex items-center gap-2 text-sm text-teal-700 dark:text-teal-300">
               <span aria-hidden className="wasl-live-dot size-2 rounded-full bg-teal-400" />{s.session}
             </p>
+            <dl className="mt-3 space-y-1.5 border-t border-teal-500/20 pt-3 text-sm">
+              {memberSince && (
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-muted-foreground">{s.memberSince}</dt>
+                  <dd className="font-semibold">{memberSince}</dd>
+                </div>
+              )}
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground">{user?.email_confirmed_at ? s.emailConfirmed : s.emailUnconfirmed}</dt>
+                <dd aria-hidden="true" className="font-semibold">{user?.email_confirmed_at ? "✓" : "—"}</dd>
+              </div>
+              {providers.length > 0 && (
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-muted-foreground">{s.signInMethods}</dt>
+                  <dd dir="ltr" className="font-semibold">{providers.join(" · ")}</dd>
+                </div>
+              )}
+            </dl>
           </div>
+
+          <form onSubmit={saveName} className="rounded-2xl border border-border/70 bg-muted/30 p-4">
+            <label className="text-sm font-medium">{s.displayName}
+              <input type="text" autoComplete="name" maxLength={80} placeholder={s.displayNamePh}
+                value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
+            </label>
+            {nameMsg && <p role="status" className="mt-3 rounded-2xl border border-teal-500/30 bg-teal-500/10 p-3 text-sm">{nameMsg}</p>}
+            <button type="submit" disabled={nameBusy} className={`${primaryCls} mt-3`}>{s.saveName}</button>
+          </form>
+
+          <form onSubmit={changePassword} className="rounded-2xl border border-border/70 bg-muted/30 p-4">
+            <h2 className="text-base font-extrabold">{s.changePassword}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.changePasswordHint}</p>
+            <label className="mt-3 block text-sm font-medium">{s.currentPassword}
+              <input type="password" required autoComplete="current-password" placeholder={s.passwordPh}
+                value={curPw} onChange={(e) => setCurPw(e.target.value)} className={inputCls} />
+            </label>
+            <label className="mt-3 block text-sm font-medium">{s.newPassword}
+              <input type="password" required minLength={8} autoComplete="new-password" placeholder={s.passwordPh}
+                value={newPw} onChange={(e) => setNewPw(e.target.value)} className={inputCls} />
+            </label>
+            <label className="mt-3 block text-sm font-medium">{s.confirmPassword}
+              <input type="password" required minLength={8} autoComplete="new-password" placeholder={s.passwordPh}
+                value={newPw2} onChange={(e) => setNewPw2(e.target.value)} className={inputCls} />
+            </label>
+            {pwMsg && <p role="status" className="mt-3 rounded-2xl border border-teal-500/30 bg-teal-500/10 p-3 text-sm">{pwMsg}</p>}
+            <button type="submit" disabled={pwBusy} className={`${primaryCls} mt-3`}>{s.changePassword}</button>
+          </form>
+
+          <div className="rounded-2xl border border-border/70 bg-muted/30 p-4">
+            <h2 className="text-base font-extrabold">{s.accountData}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.exportHint}</p>
+            <button type="button" onClick={exportData} className={`${ghostCls} mt-3`}>{s.exportData}</button>
+          </div>
+
           <a href="/web" className={primaryCls}>{s.web}</a>
           <a href={`${base}/download`} className={ghostCls}>{s.download}</a>
           <button type="button" className={ghostCls}
@@ -391,6 +568,7 @@ export function AccountPage({ locale }: { locale: Locale }) {
           </button>
         </div>
       )}
+      <InviteFriends locale={locale} className="mt-8" />
       <DeveloperSection locale={locale} />
     </Shell>
   );
