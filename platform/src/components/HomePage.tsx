@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SiteChrome, ZapIcon, type Locale } from "./SiteChrome";
 import { APK_DOWNLOAD_URL, APP_VERSION, APK_SIZE, WEB_APP_URL, HERO_IMAGE_URL, SECURITY_IMAGE_URL } from "@/lib/site";
 
@@ -15,7 +15,7 @@ const CATS: { id: Cat; ar: string; en: string }[] = [
 const FEATURES: { cat: Exclude<Cat,"all">; hue: number; ar: [string,string]; en: [string,string]; tags: string[] }[] = [
   { cat:"privacy", hue:174, ar:["تشفير طرفي افتراضي","محادثات خاصة مشفّرة من طرف لطرف بمفاتيح على جهازك، ورمز أمان من 60 رقماً للتحقق."], en:["End-to-end encryption by default","Private chats encrypted end to end with keys on your device, and a 60-digit safety number."], tags:["privacy","e2ee","arabic"] },
   { cat:"privacy", hue:190, ar:["رسائل مختفية وعرض مرة واحدة","مؤقّت اختفاء، عرض مرة واحدة، وحماية لقطة الشاشة للمحتوى الحساس."], en:["Disappearing & view-once","Disappearing timers, view-once media, and screenshot protection for sensitive content."], tags:["privacy","disappearing"] },
-  { cat:"social", hue:1652, ar:["مجتمعات وقنوات عامة","مجتمعات وقنوات عربية تكتشفها وتتابعها، ببحث عربي ذكي يفهم «ال» التعريف."], en:["Communities & public channels","Discover and follow Arabic communities and channels, with smart Arabic search."], tags:["social","channels"] },
+  { cat:"social", hue:212, ar:["مجتمعات وقنوات عامة","مجتمعات وقنوات عربية تكتشفها وتتابعها، ببحث عربي ذكي يفهم «ال» التعريف."], en:["Communities & public channels","Discover and follow Arabic communities and channels, with smart Arabic search."], tags:["social","channels"] },
   { cat:"social", hue:165, ar:["مجموعات وحالات","مجموعات، حالات بشريط طيفي، وردود فورية على الحالات."], en:["Groups & statuses","Groups, a spectrum status strip, and instant status replies."], tags:["social","groups"] },
   { cat:"ai", hue:185, ar:["وصل AI يفهمك","تلخيص ما فاتك، ردود مقترحة تملأ حقل الكتابة ولا تُرسل، وترجمة بموافقتك الصريحة."], en:["Wasl AI understands you","Catch-up summaries, suggested replies that fill the box and never send, translation with explicit consent."], tags:["ai","arabic"] },
   { cat:"organize", hue:195, ar:["بحث دلالي ووسائط","بحث محلي في رسائلك ووسائطك بفلاتر وتظليل، دون أن يغادر المحتوى جهازك."], en:["Semantic & media search","Local search across messages and media with filters and highlighting, on-device only."], tags:["search","organize"] },
@@ -46,6 +46,11 @@ function FeatureImage({ src, alt, hue, pos }: { src: string; alt: string; hue: n
 export default function HomePage({ locale }: { locale: Locale }) {
   const ar = locale === "ar";
   const [query, setQuery] = useState("");
+  // Header search on other pages lands here as /?q=…#library.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) setQuery(q);
+  }, []);
   const [cat, setCat] = useState<Cat>("all");
   const [favs, setFavs] = useState<Set<number>>(new Set());
   const shown = useMemo(() => FEATURES.map((f,i)=>({f,i})).filter(({f}) =>
@@ -88,7 +93,7 @@ export default function HomePage({ locale }: { locale: Locale }) {
             </dl>
             <div data-reveal className="wasl-ring relative mx-auto mt-12 max-w-4xl overflow-hidden rounded-[28px] border border-white/10 shadow-[0_30px_80px_-30px_rgba(20,184,166,0.55)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={HERO_IMAGE_URL} alt={ar ? "وصل شات على الهاتف" : "Wasl Chat on a phone"} loading="lazy" decoding="async" className="aspect-[16/8] w-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+              <img src={HERO_IMAGE_URL} alt={ar ? "وصل شات على الهاتف" : "Wasl Chat on a phone"} loading="eager" fetchPriority="high" decoding="async" className="aspect-[16/8] w-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
               <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-teal-950/60 via-transparent to-transparent" />
               <span className="absolute bottom-4 start-4 inline-flex items-center gap-2 rounded-full bg-black/55 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md"><span aria-hidden className="wasl-live-dot size-2 rounded-full bg-teal-300" />{ar ? "وصل شات · عربي أولاً" : "Wasl Chat · Arabic-first"}</span>
             </div>

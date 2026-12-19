@@ -6,6 +6,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 const arabicSans = IBM_Plex_Sans_Arabic({ variable: "--font-arabic", subsets: ["arabic"], weight: ["400","500","600","700"], display: "swap" });
 import "../globals.css";
 export const metadata: Metadata = {
+  metadataBase: new URL("https://waslchat.app"),
   title: "وصل شات · تواصل بلا حدود، بخصوصية تامة",
   description: "وصل شات تطبيق مراسلة عربي مجاني: محادثات خاصة مشفّرة، مجموعات، مجتمعات وقنوات، ومساعد ذكي.",
   applicationName: "Wasl Chat",
@@ -16,8 +17,8 @@ export const metadata: Metadata = {
     apple: [{ url: "/icon.svg", type: "image/svg+xml" }],
   },
   alternates: { languages: { ar: "/", en: "/en" } },
-  openGraph: { title: "وصل شات · تواصل بلا حدود، بخصوصية تامة", description: "وصل شات تطبيق مراسلة عربي مجاني: محادثات خاصة مشفّرة، مجموعات، مجتمعات وقنوات، ومساعد ذكي.", type: "website", locale: "ar_AR" },
-  twitter: { card: "summary_large_image" },
+  openGraph: { title: "وصل شات · تواصل بلا حدود، بخصوصية تامة", description: "وصل شات تطبيق مراسلة عربي مجاني: محادثات خاصة مشفّرة، مجموعات، مجتمعات وقنوات، ومساعد ذكي.", type: "website", locale: "ar_AR", url: "https://waslchat.app/", siteName: "Wasl Chat", images: [{ url: "/hero.jpg", width: 1600, height: 873, alt: "Wasl Chat" }] },
+  twitter: { card: "summary_large_image", images: ["/hero.jpg"] },
 };
 export const viewport: Viewport = { themeColor: "#0A0B0D" };
 export default function Layout({ children }: { children: ReactNode }) {
