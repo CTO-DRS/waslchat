@@ -56,23 +56,6 @@ export default function HomePage({ locale }: { locale: Locale }) {
     : [["Encryption","256-bit"],["Safety number","60 digits"],["Ads","Zero"]];
   return (
     <SiteChrome locale={locale} query={query} onQuery={setQuery}>
-      <div className="sticky top-[92px] z-30 border-b bg-background/80 backdrop-blur-md">
-        <div className="mx-auto max-w-7xl px-4">
-          <nav className="no-scrollbar flex items-center gap-2 overflow-x-auto py-2.5" aria-label={ar ? "تصفية المميزات" : "Filter features"}>
-            {CATS.map((c) => {
-              const active = cat === c.id;
-              const count = c.id === "all" ? FEATURES.length : FEATURES.filter((f) => f.cat === c.id).length;
-              return (
-                <button key={c.id} type="button" aria-pressed={active} onClick={() => setCat(c.id)}
-                  className={`flex h-12 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium whitespace-nowrap transition-all duration-200 ${active ? "border-transparent bg-gradient-to-r from-teal-500 to-cyan-500 text-white shadow-md shadow-teal-500/25" : "border-border/70 bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
-                  {ar ? c.ar : c.en}
-                  <span className={`rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums ${active ? "bg-white/25 text-white" : "bg-foreground/10 text-foreground/70"}`}>{count}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-      </div>
       <main id="main" className="flex-1 pb-24 md:pb-0">
         <section className="relative overflow-hidden">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0"><div className="fx-blob fx-blob--a" /><div className="fx-blob fx-blob--b" /></div>
@@ -112,11 +95,33 @@ export default function HomePage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section data-reveal id="library" className="mx-auto max-w-7xl scroll-mt-40 px-4 pb-20">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-bold tracking-tight">{ar ? "المميزات" : "Features"}
-              <span className="ms-2.5 align-middle text-sm font-normal tabular-nums text-muted-foreground">{shown.length}</span>
-            </h2>
+        <section data-reveal id="library" className="mx-auto max-w-7xl scroll-mt-28 px-4 pb-20">
+          <div className="mb-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.22em] text-teal-600 dark:text-teal-300">{ar ? "استكشف وصل" : "Explore Wasl"}</p>
+                <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{ar ? "المميزات" : "Features"}
+                  <span className="ms-2.5 align-middle text-sm font-normal tabular-nums text-muted-foreground">{shown.length}</span>
+                </h2>
+              </div>
+              <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">{ar ? "صفِّ حسب ما يهمك — الخصوصية، المجتمعات، الذكاء، التنظيم أو المكالمات." : "Filter by what matters to you — privacy, communities, AI, organization or calls."}</p>
+            </div>
+            <div className="wasl-ring relative mt-5 overflow-hidden rounded-[26px] border border-white/10 bg-background/55 p-1.5 shadow-[0_18px_50px_-24px_rgba(20,184,166,0.55)] backdrop-blur-xl backdrop-saturate-150">
+              <span aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-teal-300/80 to-transparent" />
+              <nav className="no-scrollbar relative flex items-center gap-1.5 overflow-x-auto" aria-label={ar ? "تصفية المميزات" : "Filter features"}>
+                {CATS.map((c) => {
+                  const active = cat === c.id;
+                  const count = c.id === "all" ? FEATURES.length : FEATURES.filter((f) => f.cat === c.id).length;
+                  return (
+                    <button key={c.id} type="button" aria-pressed={active} onClick={() => setCat(c.id)}
+                      className={`flex h-12 shrink-0 items-center gap-1.5 rounded-[20px] px-4 text-[13px] font-semibold whitespace-nowrap transition-all duration-300 ${active ? "wasl-grad text-white shadow-lg shadow-teal-500/30" : "text-muted-foreground hover:bg-teal-500/10 hover:text-foreground"}`}>
+                      {ar ? c.ar : c.en}
+                      <span className={`rounded-full px-1.5 py-px text-[11px] font-bold tabular-nums ${active ? "bg-white/25 text-white" : "bg-teal-500/10 text-teal-700 dark:text-teal-300"}`}>{count}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
           </div>
           {shown.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed py-20 text-center">
