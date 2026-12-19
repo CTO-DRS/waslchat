@@ -8,6 +8,13 @@ import "../globals.css";
 export const metadata: Metadata = {
   title: "وصل شات · تواصل بلا حدود، بخصوصية تامة",
   description: "وصل شات تطبيق مراسلة عربي مجاني: محادثات خاصة مشفّرة، مجموعات، مجتمعات وقنوات، ومساعد ذكي.",
+  applicationName: "Wasl Chat",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/icon.svg"],
+    apple: [{ url: "/icon.svg", type: "image/svg+xml" }],
+  },
   alternates: { languages: { ar: "/", en: "/en" } },
   openGraph: { title: "وصل شات · تواصل بلا حدود، بخصوصية تامة", description: "وصل شات تطبيق مراسلة عربي مجاني: محادثات خاصة مشفّرة، مجموعات، مجتمعات وقنوات، ومساعد ذكي.", type: "website", locale: "ar_AR" },
   twitter: { card: "summary_large_image" },
