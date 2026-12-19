@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { SiteChrome, ZapIcon, type Locale } from "./SiteChrome";
 import { APK_DOWNLOAD_URL, APP_VERSION, APK_SIZE, WEB_APP_URL, HERO_IMAGE_URL, SECURITY_IMAGE_URL } from "@/lib/site";
+import DownloadCounter from "@/components/DownloadCounter";
 
 type Cat = "all" | "privacy" | "social" | "ai" | "organize" | "calls";
 const CATS: { id: Cat; ar: string; en: string }[] = [
@@ -110,6 +111,7 @@ export default function HomePage({ locale }: { locale: Locale }) {
               </a>
             </div>
             <p className="mt-4 text-xs text-muted-foreground" dir="ltr">wasl_chat.apk · {APP_VERSION} · {APK_SIZE} · Android</p>
+            <DownloadCounter ar={ar} />
             <dl className="mx-auto mt-12 grid max-w-xl grid-cols-3 divide-x divide-border rounded-2xl border bg-muted/30 py-5 backdrop-blur-sm rtl:divide-x-reverse">
               {stats.map(([label, value]) => (
                 <div key={label} className="px-2 sm:px-4">
