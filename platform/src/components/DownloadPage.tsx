@@ -1,6 +1,7 @@
 "use client";
+import { useState } from "react";
 import { SiteChrome, ZapIcon, type Locale } from "./SiteChrome";
-import { APK_DOWNLOAD_URL, APP_VERSION, APK_SIZE, WEB_APP_URL, HERO_IMAGE_URL } from "@/lib/site";
+import { APK_DOWNLOAD_URL, APP_VERSION, APK_SIZE, APK_SHA256, WEB_APP_URL, HERO_IMAGE_URL } from "@/lib/site";
 import { InviteFriends } from "@/components/InviteFriends";
 export default function DownloadPage({ locale }: { locale: Locale }) {
   const ar = locale === "ar";
@@ -10,6 +11,28 @@ export default function DownloadPage({ locale }: { locale: Locale }) {
   const steps = ar
     ? ["حمّل ملف wasl_chat.apk من الزر أعلاه.","افتح الملف من إشعارات التحميل أو مجلد التنزيلات.","اسمح بالتثبيت من مصدر غير معروف عند الطلب.","افتح وصل شات وسجّل حسابك وابدأ المحادثة."]
     : ["Download wasl_chat.apk from the button above.","Open the file from notifications or Downloads.","Allow installation from unknown sources when asked.","Open Wasl Chat, create your account, and start chatting."];
+  // Only limits confirmed in our own docs/release are stated as numbers.
+  // Anything not yet confirmed is labelled "announced soon", never invented.
+  const limits: [string, string][] = ar
+    ? [["النظام المدعوم","Android 8.0+"],["حجم الملف",APK_SIZE],["الإصدار الحالي",APP_VERSION],["التذكيرات المحلية","حتى 50"],["الرسائل المجدولة","20 لكل محادثة · 100 إجمالاً"],["مجلدات المحادثات","حتى 20"],["أعضاء المجموعة","يُعلن قريباً"],["مشاركو المكالمة","يُعلن قريباً"],["حد حجم الملف المرسل","يُعلن قريباً"]]
+    : [["Supported system","Android 8.0+"],["File size",APK_SIZE],["Current version",APP_VERSION],["Local reminders","Up to 50"],["Scheduled messages","20 per chat · 100 total"],["Chat folders","Up to 20"],["Group members","Announced soon"],["Call participants","Announced soon"],["Sent file size limit","Announced soon"]];
+  const [copiedHash, setCopiedHash] = useState(false);
+  async function copyHash() {
+    try {
+      await navigator.clipboard.writeText(APK_SHA256);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = APK_SHA256;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch {}
+      ta.remove();
+    }
+    setCopiedHash(true);
+    window.setTimeout(() => setCopiedHash(false), 3000);
+  }
   return (
     <SiteChrome locale={locale}>
       <main id="main" className="flex-1 pb-24 md:pb-0">
@@ -41,6 +64,40 @@ export default function DownloadPage({ locale }: { locale: Locale }) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {steps.map((step,i)=>(<div key={step} className="rounded-2xl border border-border/70 bg-muted/30 p-4"><p className="text-xl font-extrabold tabular-nums text-teal-500">{i+1}</p><p className="mt-1 text-sm text-muted-foreground">{step}</p></div>))}
           </div>
+          <section id="checksum" aria-labelledby="checksum-heading" className="wasl-ring mt-10 scroll-mt-28 rounded-[26px] border border-teal-500/25 bg-teal-500/5 p-5 sm:p-6">
+            <h2 id="checksum-heading" className="text-xl font-extrabold tracking-tight">{ar ? "بصمة التحقق SHA-256" : "SHA-256 checksum"}</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              {ar
+                ? <>بصمة ملف <span dir="ltr" className="font-semibold">wasl_chat.apk</span> للإصدار {APP_VERSION} كما نُشر رسمياً. قارنها قبل التثبيت لتتأكد أن الملف الذي وصلك هو نفسه بلا أي تعديل.</>
+                : <>The fingerprint of <span dir="ltr" className="font-semibold">wasl_chat.apk</span> for version {APP_VERSION} as officially published. Compare it before installing to confirm the file you received is unchanged.</>}
+            </p>
+            <p dir="ltr" className="mt-4 break-all rounded-2xl border border-border/70 bg-background/70 p-4 text-start font-mono text-xs leading-relaxed sm:text-sm">{APK_SHA256}</p>
+            <button type="button" onClick={copyHash} aria-live="polite"
+              className="wasl-grad wasl-shine mt-4 flex min-h-12 w-full items-center justify-center rounded-full px-5 text-sm font-bold text-white shadow-lg shadow-teal-500/30 transition-transform hover:scale-[1.02] active:scale-95 sm:w-auto">
+              {copiedHash ? (ar ? "نُسخت البصمة ✓" : "Checksum copied ✓") : (ar ? "نسخ البصمة" : "Copy checksum")}
+            </button>
+            <h3 className="mt-6 text-sm font-bold">{ar ? "كيف تتحقق من جوالك؟" : "How to verify on your phone"}</h3>
+            <ol className="mt-2 list-decimal space-y-1.5 ps-5 text-sm leading-relaxed text-muted-foreground">
+              {(ar
+                ? ["انسخ البصمة من الزر أعلاه.","افتح مدير ملفات يعرض SHA-256 في خصائص الملف، واختر wasl_chat.apk من مجلد التنزيلات.","الصق البصمة في خانة المقارنة إن وُجدت، أو قارنها حرفاً بحرف.","إن اختلف أي حرف: لا تثبّت الملف، واحذفه وحمّله من جديد من هذه الصفحة فقط."]
+                : ["Copy the checksum with the button above.","Open a file manager that shows SHA-256 in file properties, and pick wasl_chat.apk from Downloads.","Paste the checksum into its compare field if it has one, or compare character by character.","If any character differs: do not install. Delete the file and download it again from this page only."]
+              ).map((step) => (<li key={step}>{step}</li>))}
+            </ol>
+          </section>
+          <section id="limits" aria-labelledby="limits-heading" className="mt-10 scroll-mt-28">
+            <h2 id="limits-heading" className="text-xl font-extrabold tracking-tight">{ar ? "الحدود بصراحة" : "Limits, plainly"}</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              {ar ? "الأرقام المؤكدة فقط. ما لم يُحسم بعد نكتبه «يُعلن قريباً» بدل اختراع رقم." : "Confirmed numbers only. Anything not settled yet says “announced soon” instead of inventing a figure."}
+            </p>
+            <div className="mt-4 overflow-hidden rounded-2xl border bg-card">
+              {limits.map(([k, v]) => (
+                <div key={k} className="flex items-center justify-between gap-4 border-b px-4 py-3 text-sm last:border-b-0">
+                  <span className="text-muted-foreground">{k}</span>
+                  <span className={`font-semibold tabular-nums ${v.includes("قريباً") || v.includes("soon") ? "text-amber-600 dark:text-amber-400" : ""}`}>{v}</span>
+                </div>
+              ))}
+            </div>
+          </section>
           <InviteFriends locale={locale} className="mt-10 text-start" />
           <p className="mt-6 text-xs text-muted-foreground">{ar ? "المحادثات الخاصة مشفّرة من طرف لطرف؛ القنوات العامة ليست مشفّرة طرفياً بطبيعتها. نسخة آيفون قريباً." : "Private chats are end-to-end encrypted; public channels are not, by nature. iPhone version coming soon."}</p>
         </section>

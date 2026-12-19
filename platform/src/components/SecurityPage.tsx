@@ -42,11 +42,12 @@ const COPY = {
       "تدقيق أمني مستقل من جهة خارجية ونشر نتيجته.",
       "فتح مصدر التطبيق أو أجزاء منه للفحص العام.",
       "نشر مواقع الخوادم وسياسة احتفاظ تفصيلية بالبيانات الوصفية.",
-      "نشر بصمة تحقق (checksum) رسمية لكل إصدار للتحقق من سلامة الملف.",
+      "أتمتة نشر بصمة التحقق مع كل إصدار تلقائياً (بصمة الإصدار الحالي منشورة الآن في صفحة التحميل).",
     ],
     report: "وجدت ثغرة أو عندك سؤال أمني؟ راسلنا:",
     privacy: "سياسة الخصوصية",
     full: "النص الكامل المعتمد",
+    checksum: "بصمة تحقق الإصدار الحالي",
   },
   en: {
     badge: "Security and privacy, without exaggeration",
@@ -84,11 +85,12 @@ const COPY = {
       "An independent external security audit and publishing its result.",
       "Open-sourcing the app or parts of it for public inspection.",
       "Publishing server locations and a detailed metadata retention policy.",
-      "Publishing an official checksum for every release to verify file integrity.",
+      "Automating checksum publishing with every release (the current release checksum is now published on the download page).",
     ],
     report: "Found a vulnerability or have a security question? Email us:",
     privacy: "Privacy policy",
     full: "Full approved text",
+    checksum: "Current release checksum",
   },
 };
 
@@ -153,6 +155,7 @@ export default function SecurityPage({ locale }: { locale: Locale }) {
             <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex min-h-12 items-center font-semibold text-teal-600 underline-offset-4 hover:underline dark:text-teal-300">{CONTACT_EMAIL}</a>
           </p>
           <div className="mt-2 flex flex-wrap justify-center gap-3">
+            <a href={`${base}/download#checksum`} className="inline-flex h-12 items-center rounded-full border border-teal-500/40 px-6 text-sm font-semibold text-teal-700 transition-colors hover:bg-teal-500/10 dark:text-teal-300">{c.checksum}</a>
             <a href={`${base}/privacy`} className="inline-flex h-12 items-center rounded-full border border-teal-500/40 px-6 text-sm font-semibold text-teal-700 transition-colors hover:bg-teal-500/10 dark:text-teal-300">{c.privacy}</a>
             <a href={PRIVACY_URL} className="inline-flex h-12 items-center rounded-full bg-gradient-to-r from-teal-500 to-cyan-500 px-6 text-sm font-semibold text-white shadow-lg shadow-teal-500/25 transition-all hover:from-teal-400 hover:to-cyan-400">{c.full}</a>
           </div>
