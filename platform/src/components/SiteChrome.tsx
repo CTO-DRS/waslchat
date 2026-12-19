@@ -45,8 +45,13 @@ export function SiteChrome({ locale, query, onQuery, children }: { locale: Local
     window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, { passive: true });
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { threshold: 0.12 });
-    document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
-    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("scroll", onScroll); io.disconnect(); };
+    // Cards removed and re-added by the category/search filter are new DOM
+    // nodes; without re-observing them they stay at opacity:0 forever.
+    const observeReveals = () => document.querySelectorAll("[data-reveal]:not(.is-in)").forEach((el) => io.observe(el));
+    observeReveals();
+    const mo = new MutationObserver(observeReveals);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("scroll", onScroll); io.disconnect(); mo.disconnect(); };
   }, []);
   const nav = [
     { label: s.home, href: base || "/", current: path === (base || "/") },
