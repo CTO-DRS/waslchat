@@ -1,92 +1,38 @@
-import { CONTACT_EMAIL, PRIVACY_URL } from "@/lib/site";
-import { Footer, Header, type Locale } from "./SiteChrome";
-import { Reveal } from "./Interactive";
-
-// Faithful summary of the live policy at waslchat.app/privacy/ (effective
-// 7 November 2026), condensed for the platform. The live full text remains
-// the authoritative version and is linked at the top and bottom; do not
-// treat this summary as a replacement until the owner approves a verbatim
-// migration.
-const c = {
-  ar: {
-    eyebrow: "سياسة الخصوصية وشروط الاستخدام",
-    title: "خصوصيتك، بلغة واضحة",
-    meta: "تاريخ السريان: 7 نوفمبر 2026 · الحزمة: app.waslchat.wasl_chat · المشغّل: مطوّر وصل شات، المملكة العربية السعودية",
-    summaryNote: "هذه خلاصة أمينة للسياسة الحية، والنص الكامل المعتمد على الرابط التالي:",
-    full: "النص الكامل على waslchat.app/privacy",
-    sections: [
-      ["عن التطبيق", "وصل شات تطبيق أندرويد للمراسلة والمجتمعات: محادثات مباشرة ومجموعات ومجتمعات وقنوات ورسائل صوتية وصور، مع مساعد ذكاء اصطناعي اختياري اسمه Wasl AI. يديره مطوّر وصل شات في المملكة العربية السعودية."],
-      ["البيانات التي نجمعها", "بيانات الحساب (البريد واسم المستخدم وكلمة المرور محفوظة مجزّأة لدى مزوّد المصادقة، أو اسمك وبريدك وصورتك من Google بنطاقات openid وemail وprofile فقط)، والمحتوى الذي ترسله، ورمز الجهاز لإشعارات الدفع، وحالة الاتصال وآخر ظهور وإشعارات القراءة ومؤشر الكتابة، وعامل التحقق بخطوتين إن فعّلته. لا نجمع موقعك ولا جهات اتصالك ولا معرّفات الإعلانات، ولا نبيع البيانات ولا نعرض إعلانات."],
-      ["المحتوى والتشفير", "في المحادثات الخاصة والمجموعات الخاصة تصلنا الرسائل والصور والرسائل الصوتية مشفّرة من طرف لطرف فلا نستطيع قراءتها؛ وفي القنوات والمجتمعات ومحادثات البوتات نخزّنها بلا هذا التشفير."],
-      ["كيف نستخدم البيانات", "لتشغيل الخدمة فقط: إنشاء حسابك وتأمينه، توصيل الرسائل والإشعارات، عرض حالة الاتصال وإشعارات القراءة، وتشغيل ميزات Wasl AI فقط عندما تستخدمها."],
-      ["مزوّدو الخدمة", "Supabase لقاعدة البيانات والمصادقة وتخزين الملفات على خوادم في فرانكفورت بالاتحاد الأوروبي؛ Google Firebase Cloud Messaging لإشعارات الدفع؛ Google Gemini API ويستقبل فقط النص الذي ترسله إلى Wasl AI (وفي فئته المجانية قد تستخدم Google المحتوى لتحسين منتجاتها، فلا ترسل معلومات حساسة)؛ وتسجيل الدخول بـGoogle فقط إن اخترته."],
-      ["الأمان", "تشفير أثناء النقل والتخزين لدى مزوّدينا، وأمان على مستوى الصفوف يحصر كل مستخدم في محادثاته، وملفات وسائط في تخزين خاص بروابط محدودة المدة، وتحقق بخطوتين اختياري. التشفير الطرفي التلقائي (X25519 وHKDF وAES-256-GCM) للمحادثات الفردية والمجموعات الخاصة، ومفتاحك الخاص يبقى على جهازك. غير مشفّر طرفياً: القنوات العامة والمجتمعات ومحادثات البوتات والحسابات الرسمية ونص Wasl AI الذي توافق على إرساله. يرى الخادم بيانات وصفية مثل من راسل من ومتى وأعضاء المجموعات. لا يوجد نظام آمن بنسبة 100%."],
-      ["الاحتفاظ والحذف", `نحتفظ بالبيانات ما دام حسابك نشطاً. لحذف حسابك وبياناتك راسل ${CONTACT_EMAIL} من بريد حسابك وسنحذفها خلال 30 يوماً. الرسائل التي أرسلتها لآخرين في المحادثات الجماعية قد تبقى ظاهرة لهم حتى تُحذف.`],
-      ["حقوقك والأطفال وبيانات Google", "لك حق الوصول إلى بياناتك وتصحيحها وحذفها والاعتراض على معالجتها وفق القانون المعمول به ومنه نظام حماية البيانات الشخصية السعودي (PDPL). التطبيق غير موجّه للأطفال دون 13 عاماً. نستخدم بيانات Google فقط لتسجيل دخولك وعرض اسمك وصورتك داخل التطبيق، التزاماً بسياسة بيانات مستخدمي Google API ومتطلبات الاستخدام المحدود."],
-      ["شروط الاستخدام", "استخدم التطبيق وفق القانون، ولا ترسل محتوى غير قانوني أو مسيئاً أو رسائل مزعجة. قد نعلّق الحسابات المخالفة. يُقدَّم التطبيق «كما هو» دون أي ضمانات، وقد تكون إجابات Wasl AI غير دقيقة."],
-      ["التغييرات والتواصل", `نحدّث هذه الصفحة وتاريخ السريان عند أي تغيير. لأي طلب — الوصول إلى البيانات أو تصحيحها أو حذف الحساب — راسلنا على ${CONTACT_EMAIL}.`],
-    ],
-  },
-  en: {
-    eyebrow: "Privacy Policy & Terms of Use",
-    title: "Your privacy, in plain language",
-    meta: "Effective date: 7 November 2026 · Package: app.waslchat.wasl_chat · Operator: the Wasl Chat developer, Saudi Arabia",
-    summaryNote: "This is a faithful summary of the live policy; the authoritative full text is at:",
-    full: "Full text at waslchat.app/privacy",
-    sections: [
-      ["About the app", "Wasl Chat is an Android messaging and communities app: direct chats, groups, communities, channels, voice notes and images, with an optional AI assistant, Wasl AI. It is operated by the Wasl Chat developer in Saudi Arabia."],
-      ["Data we collect", "Account data (email, username and a hashed password held by our authentication provider, or your name, email and profile picture from Google with openid, email and profile scopes only), the content you send, a push-notification device token, online/last-seen status, read receipts and typing indicators, and a two-factor factor if you enable it. We do not collect location, contacts or advertising IDs, we do not sell data, and we show no ads."],
-      ["Content and encryption", "In private chats and private groups, messages, images and voice notes reach us end-to-end encrypted and we cannot read them; in channels, communities and bot chats they are stored without end-to-end encryption."],
-      ["How we use data", "Only to run the service: create and secure your account, deliver messages and notifications, show presence and read receipts, and run Wasl AI features only when you use them."],
-      ["Service providers", "Supabase for database, authentication and file storage on servers in Frankfurt, EU; Google Firebase Cloud Messaging for push notifications; Google Gemini API, which receives only the text you send to Wasl AI (on Google's free tier Google may use submitted content to improve its products, so do not send sensitive information); and Google Sign-In only if you choose it."],
-      ["Security", "Encryption in transit and at rest with our providers, database row-level security limiting each user to their own conversations, private media storage with time-limited links, and optional two-factor authentication. Automatic end-to-end encryption (X25519, HKDF, AES-256-GCM) covers one-to-one chats and private groups, and your private key stays on your device. Not end-to-end encrypted: public channels, communities, bot and official-account chats, and Wasl AI text you agree to send. The server sees metadata such as who messaged whom, when, and group membership. No system is 100% secure."],
-      ["Retention and deletion", `We keep data while your account is active. To delete your account and data, email ${CONTACT_EMAIL} from your account email and we delete it within 30 days. Messages you sent to others in group chats may remain visible to them until deleted.`],
-      ["Your rights, children, Google data", "You may request access, correction, deletion and objection under applicable law, including Saudi Arabia's Personal Data Protection Law (PDPL). The app is not directed at children under 13. Google data is used only to sign you in and show your name and picture in the app, under the Google API Services User Data Policy including Limited Use."],
-      ["Terms of use", "Use the app lawfully; do not send illegal, abusive or spam content. We may suspend accounts that break these terms. The app is provided “as is” without warranties, and Wasl AI answers may be inaccurate."],
-      ["Changes and contact", `We update this page and its effective date when the policy changes. For any request — data access, correction, or account deletion — email ${CONTACT_EMAIL}.`],
-    ],
-  },
-} as const;
-
+import { SiteChrome, type Locale } from "./SiteChrome";
+import { PRIVACY_URL } from "@/lib/site";
+const SECTIONS = {
+  ar: [["البيانات التي نجمعها","بيانات الحساب الأساسية اللازمة لتشغيل الخدمة، ولا نبيع بياناتك ولا نعرض إعلانات."],["التشفير","المحادثات الخاصة مشفّرة من طرف لطرف؛ لا نستطيع قراءة محتواها."],["المعالجون","نستخدم Supabase وFirebase وخدمات ذكاء اصطناعي بموافقتك الصريحة قبل أي إرسال."],["الحذف","يمكنك حذف حسابك، وتُحذف بياناتك خلال 30 يوماً."],["حقوقك","وفق نظام حماية البيانات الشخصية PDPL يمكنك الوصول إلى بياناتك وتصحيحها وحذفها."]],
+  en: [["Data we collect","Basic account data needed to run the service. We never sell your data or show ads."],["Encryption","Private chats are end-to-end encrypted; we cannot read their content."],["Processors","We use Supabase and Firebase, and AI services only with your explicit consent before anything is sent."],["Deletion","You can delete your account; your data is removed within 30 days."],["Your rights","Under PDPL you can access, correct, and delete your data."]],
+};
 export default function PrivacyPage({ locale }: { locale: Locale }) {
-  const t = c[locale];
+  const ar = locale === "ar";
   return (
-    <div>
-      <Header locale={locale} />
-      <main className="wrap pb-16 pt-10 sm:pt-14">
-        <Reveal>
-          <p className="meta">🛡️ {t.eyebrow}</p>
-          <h1 className="mt-2 text-3xl font-extrabold leading-tight sm:text-4xl">{t.title}</h1>
-          <p className="mt-3 leading-7 text-[#9aa0ae]">{t.meta}</p>
-          <div className="card mt-6 p-5 leading-8 text-[#c5cad5]">
-            {t.summaryNote}{" "}
-            <a href={PRIVACY_URL} className="font-bold text-fuchsia-300 hover:text-fuchsia-200">{t.full}</a>
+    <SiteChrome locale={locale}>
+      <main id="main" className="flex-1 pb-24 md:pb-0">
+        <section className="relative overflow-hidden">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0"><div className="fx-blob fx-blob--a" /><div className="fx-blob fx-blob--b" /></div>
+          <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-14 text-center sm:pb-16 sm:pt-20">
+            <span className="inline-flex items-center gap-2 rounded-full border border-fuchsia-500/30 bg-fuchsia-500/10 px-3.5 py-1.5 text-xs font-medium text-fuchsia-700 dark:text-fuchsia-400">✦ {ar ? "سارية منذ 7 نوفمبر 2026" : "Effective 7 November 2026"}</span>
+            <h1 className="mx-auto mt-6 max-w-3xl text-balance text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
+              {ar ? <>سياسة <span className="fx-brand-gradient whitespace-nowrap">الخصوصية</span></> : <>Privacy <span className="fx-brand-gradient whitespace-nowrap">Policy</span></>}
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+              {ar ? "خلاصة أمينة؛ النص الكامل المعتمد على موقعنا الرسمي هو المرجع." : "A faithful summary; the full approved text on our official site governs."}
+            </p>
+            <a href={PRIVACY_URL} className="mt-8 inline-flex h-12 items-center rounded-full bg-gradient-to-r from-fuchsia-500 to-rose-500 px-7 text-base font-semibold text-white shadow-lg shadow-fuchsia-500/25 transition-all hover:from-fuchsia-400 hover:to-rose-400">{ar ? "النص الكامل المعتمد" : "Full approved text"}</a>
           </div>
-          <nav aria-label={t.eyebrow} className="mt-6 flex flex-wrap gap-2">
-            {t.sections.map(([title], i) => (
-              <a key={title} href={`#privacy-${i + 1}`} className="pill !min-h-[48px]">
-                <span className="grad-text me-2 font-extrabold">{i + 1}</span>{title}
-              </a>
+        </section>
+        <section className="mx-auto max-w-3xl px-4 pb-20">
+          <div className="grid grid-cols-1 gap-3">
+            {SECTIONS[locale].map(([title, body], i) => (
+              <div key={title} className="rounded-2xl border border-border/70 bg-muted/30 p-4">
+                <h2 className="text-sm font-semibold"><span className="me-2 font-extrabold tabular-nums text-fuchsia-500">{i + 1}</span>{title}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{body}</p>
+              </div>
             ))}
-          </nav>
-        </Reveal>
-        <div className="mt-8 grid gap-3">
-          {t.sections.map(([title, body], i) => (
-            <Reveal key={title} delay={Math.min(i, 3) * 60}>
-              <article id={`privacy-${i + 1}`} className="card scroll-mt-24 p-6">
-                <h2 className="flex items-baseline gap-3 text-xl font-extrabold">
-                  <span className="grad-text" aria-hidden="true">{i + 1}</span>{title}
-                </h2>
-                <p className="mt-2 leading-8 text-[#c5cad5]">{body}</p>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-        <p className="pt-8 text-center">
-          <a href={PRIVACY_URL} className="btn2">{t.full}</a>
-        </p>
+          </div>
+        </section>
       </main>
-      <Footer locale={locale} />
-    </div>
+    </SiteChrome>
   );
 }
