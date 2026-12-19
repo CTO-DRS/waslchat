@@ -16,6 +16,10 @@ on:
         required: true
         default: main
       tag:
+        description: وسم إصدار Release لملف APK العادي
+        required: true
+        default: v2.4.1+103
+      encrypted_tag:
         description: وسم إصدار Release للملف المشفّر
         required: true
         default: v2.4.1+103-encrypted
@@ -109,7 +113,7 @@ jobs:
       - name: Publish encrypted APK to Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ inputs.tag }}
+          TAG: ${{ inputs.encrypted_tag }}
         run: |
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release upload "$TAG" wasl_chat.apk.gpg \
@@ -122,6 +126,23 @@ jobs:
           fi
           echo "### Encrypted APK release: $TAG" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Publish plain APK to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          cp src/build/app/outputs/flutter-apk/app-release.apk wasl_chat.apk
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" wasl_chat.apk \
+              --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" wasl_chat.apk \
+              --repo "$GITHUB_REPOSITORY" \
+              --title 'وصل شات 2.4.1+103' \
+              --notes 'ملف APK عادي للتحميل والتثبيت مباشرة على أندرويد.'
+          fi
+          echo "### Plain APK release: $TAG" >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/upload-artifact@v4
         with:
           name: wasl_chat_apk_encrypted
@@ -130,4 +151,4 @@ jobs:
 
       - name: Wipe
         if: always()
-        run: rm -rf src wasl_chat.apk.gpg /tmp/build.txt /tmp/pub.txt /tmp/analyze.txt
+        run: rm -rf src wasl_chat.apk wasl_chat.apk.gpg /tmp/build.txt /tmp/pub.txt /tmp/analyze.txt
