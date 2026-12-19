@@ -1,6 +1,6 @@
-# Wasl Chat Platform (Next.js) — Design v2
+# Wasl Chat Platform (Next.js) — Design v3 — avant-garde, elegant
 
-The world-class waslchat.app platform: Next.js App Router + TypeScript +
+The elegant avant-garde waslchat.app platform: floating side rail, asymmetric magazine hero with giant outline typography, ticket download + sticky dock, horizontal feature rail, visual comparison cards: Next.js App Router + TypeScript +
 Tailwind, Arabic by default (RTL, no prefix) and English at `/en` (LTR),
 security headers, and a unique dark glowing identity built with CSS/SVG
 only (no new binaries, no new libraries): animated live-chat phone hero,

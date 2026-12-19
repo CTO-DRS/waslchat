@@ -71,21 +71,22 @@ export default function DownloadPage({ locale }: { locale: Locale }) {
     <div className="relative min-h-screen">
       <Header locale={locale} />
       <main>
-        <section className="relative overflow-hidden pb-20 pt-36 sm:pt-44">
+        <section className="relative overflow-hidden pb-24 pt-40 sm:pt-44 lg:pt-32">
           <Backdrop />
           <div aria-hidden="true" className="ring-conic anim-spin-slow absolute left-1/2 top-40 h-[30rem] w-[30rem] -translate-x-1/2 rounded-full opacity-40" />
-          <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
-            <div className="anim-rise flex justify-center"><Logo size={104} /></div>
+          <div aria-hidden="true" className="text-outline-faint pointer-events-none absolute -top-6 start-0 select-none text-[34vw] font-black leading-none lg:text-[18rem]">APK</div>
+          <div className="relative mx-auto max-w-5xl px-5 sm:px-8 lg:ps-36">
+            <div className="anim-rise -rotate-6"><Logo size={104} /></div>
             <p className="anim-rise anim-rise-1 mt-9 text-sm font-black uppercase tracking-[.25em] text-teal-300">⬇ {t.eyebrow}</p>
-            <h1 className="anim-rise anim-rise-1 mt-4 text-5xl font-black leading-tight sm:text-7xl">{t.title}</h1>
-            <p className="anim-rise anim-rise-2 mx-auto mt-6 max-w-2xl text-lg leading-9 text-slate-300">{t.sub}</p>
-            <div className="anim-rise anim-rise-3 mt-11 flex flex-wrap items-center justify-center gap-4">
-              <a href={APK_DOWNLOAD_URL} className="btn-beam anim-pulse-ring flex min-h-[68px] items-center rounded-full bg-gradient-to-l from-teal-300 via-sky-400 to-violet-400 px-11 text-xl font-black text-[#04211c] transition hover:scale-[1.04] hover:brightness-110">
+            <h1 className="anim-rise anim-rise-1 mt-8 max-w-3xl text-6xl font-black leading-[1.05] sm:text-8xl">{t.title}</h1>
+            <p className="anim-rise anim-rise-2 mt-8 max-w-2xl ps-[8%] text-xl leading-10 text-slate-300">{t.sub}</p>
+            <div className="anim-rise anim-rise-3 mt-12 flex flex-wrap items-center gap-6">
+              <a href={APK_DOWNLOAD_URL} className="acid clip-ticket flex min-h-[72px] items-center px-10 text-xl font-black text-[#0a1f05] transition hover:brightness-110">
                 ⬇ {t.download}
               </a>
-              <a href={WEB_APP_URL} className="glass flex min-h-[68px] items-center rounded-full px-9 text-lg font-bold transition hover:border-teal-300/60">{t.web}</a>
+              <a href={WEB_APP_URL} className="inline-flex min-h-[56px] items-center text-lg font-black text-teal-200 underline decoration-teal-300/60 decoration-2 underline-offset-8">{t.web}</a>
             </div>
-            <Reveal delay={150} className="mx-auto mt-14 max-w-xl text-start">
+            <Reveal delay={150} className="mt-16 max-w-xl rotate-1 text-start sm:ms-[12%]">
               <Glow className="glass-deep card-hover overflow-hidden rounded-[2rem]">
                 <dl>
                   {t.fileRows.map(([k, v], i) => (
@@ -100,11 +101,11 @@ export default function DownloadPage({ locale }: { locale: Locale }) {
           </div>
         </section>
         <section className="relative py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <Reveal><h2 className="text-4xl font-black sm:text-5xl">{t.stepsTitle}</h2></Reveal>
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:ps-36">
+            <Reveal><h2 className="text-5xl font-black sm:text-6xl">{t.stepsTitle}</h2></Reveal>
             <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {t.steps.map(([title, body], i) => (
-                <Reveal as="li" key={title} delay={i * 110}>
+                <Reveal as="li" key={title} delay={i * 110} className={["", "lg:translate-y-10", "lg:translate-y-20", "lg:translate-y-32"][i]}>
                   <Glow className="glass card-hover relative h-full rounded-[1.9rem] p-7 pt-12">
                     <span className="text-gradient absolute -top-6 start-6 text-7xl font-black" aria-hidden="true">{i + 1}</span>
                     <h3 className="mt-4 text-xl font-black">{title}</h3>
@@ -114,7 +115,7 @@ export default function DownloadPage({ locale }: { locale: Locale }) {
               ))}
             </ol>
             <Reveal delay={120}>
-              <div className="glass-deep mt-12 rounded-[2.2rem] p-8 sm:p-11">
+              <div className="glass-deep mt-16 rounded-[3rem_1rem_3rem_1rem] p-8 sm:p-12 lg:mt-48">
                 <h2 className="text-2xl font-black">🛡️ {t.notesTitle}</h2>
                 <ul className="mt-6 grid gap-4 leading-8 text-slate-300 sm:grid-cols-2">
                   {t.notes.map((n) => (

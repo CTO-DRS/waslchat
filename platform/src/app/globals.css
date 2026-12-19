@@ -117,3 +117,22 @@ details[open] .faq-chevron { transform: rotate(180deg); }
   .reveal { opacity: 1; transform: none; }
   .marquee-track { animation: none; flex-wrap: wrap; width: auto; }
 }
+
+/* ===== v3 avant-garde utilities ===== */
+.text-outline { color: transparent; -webkit-text-stroke: 2px rgba(94,234,212,.28); }
+.text-outline-faint { color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.14); }
+.vertical-text { writing-mode: vertical-rl; }
+.clip-slant { clip-path: polygon(0 0, 100% 3.2rem, 100% 100%, 0 calc(100% - 3.2rem)); }
+.clip-ticket { clip-path: polygon(0 0, calc(100% - 1.4rem) 0, 100% 1.4rem, 100% 100%, 1.4rem 100%, 0 calc(100% - 1.4rem)); }
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.snap-row { scroll-snap-type: x mandatory; }
+.snap-row > * { scroll-snap-align: start; }
+.acid { background: linear-gradient(120deg, #a3e635, #2dd4bf 60%, #38bdf8); }
+.dock-shadow { box-shadow: 0 24px 70px -18px rgba(0,0,0,.85), 0 0 0 1px rgba(163,230,53,.22), 0 10px 44px -12px rgba(45,212,191,.5); }
+@keyframes dock-in { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
+.anim-dock { animation: dock-in .8s cubic-bezier(.22,1,.36,1) .55s both; }
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(var(--r,0deg)); } 50% { transform: translateY(-10px) rotate(var(--r,0deg)); } }
+.anim-bob { animation: bob 6s ease-in-out infinite; }
+.perforation { background-image: linear-gradient(to bottom, rgba(255,255,255,.4) 45%, transparent 45%); background-size: 2px 12px; background-repeat: repeat-y; width: 2px; }
+@media (prefers-reduced-motion: reduce) { .anim-dock, .anim-bob { animation: none; } }

@@ -205,125 +205,169 @@ const c = {
   },
 } as const;
 
-function SectionHead({ eyebrow, title, sub, center = false }: { eyebrow: string; title: string; sub?: string; center?: boolean }) {
+
+function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <Reveal className={center ? "text-center" : ""}>
-      <p className="text-sm font-black uppercase tracking-[.25em] text-teal-300">✦ {eyebrow}</p>
-      <h2 className="mt-4 text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">{title}</h2>
-      {sub ? <p className={`mt-5 max-w-2xl text-lg leading-9 text-slate-400 ${center ? "mx-auto" : ""}`}>{sub}</p> : null}
-    </Reveal>
+    <p className="flex items-center gap-3 text-xs font-black uppercase tracking-[.4em] text-teal-300/90">
+      <span aria-hidden="true" className="h-px w-10 bg-gradient-to-l from-teal-300 to-transparent" />{children}
+    </p>
   );
 }
 
 export default function HomePage({ locale }: { locale: Locale }) {
   const t = c[locale];
+  const ar = locale === "ar";
+  const infoCards = ar
+    ? [["الإصدار", APP_VERSION], ["الحجم", APK_SIZE], ["السعر", "مجاني · بلا إعلانات"], ["الهوية", "عربي أولاً · وصل AI"]]
+    : [["Version", APP_VERSION], ["Size", APK_SIZE], ["Price", "Free · No ads"], ["Identity", "Arabic-first · Wasl AI"]];
+  const compareApps = t.compareHead.slice(1).map((app, ai) => ({
+    app,
+    rows: t.compareRows.map((row) => ({ feature: row[0], value: row[ai + 1] })),
+    score: t.compareRows.filter((row) => row[ai + 1] === "✓").length,
+  }));
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-screen overflow-x-clip">
       <Header locale={locale} />
       <main>
-        {/* ---------- HERO ---------- */}
-        <section className="relative overflow-hidden pb-20 pt-36 sm:pt-44">
+        {/* ===== HERO: asymmetric magazine composition ===== */}
+        <section className="relative overflow-hidden pb-28 pt-36 sm:pt-40 lg:pt-28">
           <Backdrop />
-          <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-4 sm:px-6 lg:grid-cols-[1.12fr_.88fr]">
-            <div>
-              <p className="anim-rise glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-bold text-teal-200">
-                <span className="relative flex h-2.5 w-2.5"><span className="absolute h-full w-full animate-ping rounded-full bg-teal-300 opacity-70" /><span className="h-2.5 w-2.5 rounded-full bg-teal-300" /></span>
-                {t.eyebrow}
-              </p>
-              <h1 className="anim-rise anim-rise-1 mt-8 text-[3.4rem] font-black leading-[1.08] tracking-tight sm:text-7xl lg:text-[5.2rem]">
-                {t.titleA}<br /><span className="text-gradient">{t.titleB}</span>
-              </h1>
-              <p className="anim-rise anim-rise-2 mt-7 max-w-2xl text-lg leading-9 text-slate-300 sm:text-xl sm:leading-10">{t.intro}</p>
-              <div className="anim-rise anim-rise-3 mt-10 flex flex-wrap items-center gap-4">
-                <a href={APK_DOWNLOAD_URL} className="btn-beam anim-pulse-ring flex min-h-[64px] items-center rounded-full bg-gradient-to-l from-teal-300 via-sky-400 to-violet-400 px-9 text-lg font-black text-[#04211c] transition hover:scale-[1.04] hover:brightness-110">
-                  ⬇ {t.download}
-                </a>
-                <a href={WEB_APP_URL} className="glass flex min-h-[64px] items-center rounded-full px-8 text-lg font-bold text-white transition hover:border-teal-300/60 hover:text-teal-100">{t.web}</a>
-              </div>
-              <p className="anim-rise anim-rise-4 mt-5 text-sm font-semibold text-slate-400">{t.meta}</p>
-              <ul className="anim-rise anim-rise-4 mt-8 flex flex-wrap gap-2.5">
-                {t.badges.map((b) => (
-                  <li key={b} className="glass flex min-h-[42px] items-center rounded-full px-4 text-sm font-bold text-slate-200 transition hover:border-teal-300/50 hover:text-teal-100">✓ {b}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="anim-rise anim-rise-2">
-              <LiveChat name={t.phoneName} status={t.phoneStatus} msgs={[...t.msgs]} typingLabel={t.typing} />
-            </div>
+          <div aria-hidden="true" className="text-outline-faint pointer-events-none absolute -top-10 start-0 select-none text-[38vw] font-black leading-none lg:text-[24rem]">
+            {ar ? "وصل" : "WASL"}
           </div>
-          {/* honest stats */}
-          <div className="relative mx-auto mt-24 grid max-w-7xl grid-cols-2 gap-4 px-4 sm:px-6 lg:grid-cols-4">
-            {t.stats.map((s, i) => (
-              <Reveal key={s.label} delay={i * 110}>
-                <Glow className="glass card-hover h-full rounded-[1.8rem] p-7 text-center">
-                  <p className="text-gradient text-5xl font-black" dir="ltr"><CountUp value={s.v} suffix={s.s} /></p>
-                  <p className="mt-3 font-semibold leading-7 text-slate-300">{s.label}</p>
-                </Glow>
-              </Reveal>
-            ))}
+          <span aria-hidden="true" className="vertical-text absolute end-4 top-40 hidden text-xs font-black tracking-[.5em] text-slate-500 lg:block">
+            {ar ? "خصوصية · ذكاء · مجتمع" : "PRIVACY · AI · COMMUNITY"}
+          </span>
+          <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:ps-36">
+            <p className="anim-rise flex items-center gap-3 text-sm font-bold text-teal-200">
+              <span className="relative flex h-2.5 w-2.5"><span className="absolute h-full w-full animate-ping rounded-full bg-teal-300 opacity-60" /><span className="h-2.5 w-2.5 rounded-full bg-teal-300" /></span>
+              {t.eyebrow}
+            </p>
+            <h1 className="anim-rise anim-rise-1 mt-10 font-black leading-[1.02] tracking-tight">
+              <span className="block text-[3.6rem] sm:text-8xl lg:text-[7.5rem]">{t.titleA}</span>
+              <span className="text-gradient mt-2 block ps-[12%] text-[3.2rem] sm:text-7xl lg:text-[6.5rem]">{t.titleB}</span>
+            </h1>
+            <div className="mt-12 grid items-start gap-14 lg:grid-cols-12">
+              <div className="anim-rise anim-rise-2 lg:col-span-6 lg:pt-10">
+                <p className="max-w-xl text-xl leading-10 text-slate-300">{t.intro}</p>
+                {/* ticket-style download, not a gradient pill */}
+                <a href={APK_DOWNLOAD_URL} className="glass-deep clip-ticket group mt-12 flex max-w-xl items-stretch overflow-hidden transition hover:border-teal-300/50">
+                  <span className="flex flex-1 flex-col justify-center px-7 py-5">
+                    <span className="text-2xl font-black">{t.download}</span>
+                    <span className="mt-1 text-sm font-bold text-slate-400" dir="ltr">wasl_chat.apk · {APP_VERSION} · {APK_SIZE}</span>
+                  </span>
+                  <span aria-hidden="true" className="perforation my-4" />
+                  <span className="acid flex w-24 items-center justify-center text-4xl font-black text-[#0a1f05] transition group-hover:w-28">↓</span>
+                </a>
+                <a href={WEB_APP_URL} className="mt-9 inline-flex min-h-[52px] items-center gap-3 text-lg font-black text-teal-200">
+                  <span className="underline decoration-teal-300/60 decoration-2 underline-offset-8">{t.web}</span>
+                  <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full border border-teal-300/40 transition hover:rotate-45">↗</span>
+                </a>
+                {/* overlapping magazine info cards instead of badges/meta line */}
+                <ul className="relative mt-14 flex flex-wrap">
+                  {infoCards.map(([k, v], i) => (
+                    <li key={k} className={`glass-deep -me-3 rounded-2xl px-5 py-4 shadow-xl shadow-black/50 ${i % 2 ? "translate-y-4 rotate-2" : "-rotate-2"}`} style={{ zIndex: i }}>
+                      <span className="block text-[11px] font-black uppercase tracking-[.25em] text-slate-500">{k}</span>
+                      <span className="mt-1 block font-black text-slate-100" dir={i < 2 ? "ltr" : undefined}>{v}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="anim-rise anim-rise-3 relative lg:col-span-6 lg:-mt-24">
+                <div className="rotate-[4deg] transition duration-700 hover:rotate-0">
+                  <LiveChat name={t.phoneName} status={t.phoneStatus} msgs={[...t.msgs]} typingLabel={t.typing} />
+                </div>
+                <div aria-hidden="true" className="anim-bob glass-deep absolute -top-4 start-0 rounded-2xl px-4 py-3 text-sm font-black text-teal-200 shadow-2xl" style={{ "--r": "-5deg" } as React.CSSProperties}>
+                  🔐 {ar ? "تشفير طرفي" : "End-to-end"}
+                </div>
+                <div aria-hidden="true" className="anim-bob glass-deep absolute -bottom-5 end-0 rounded-2xl px-4 py-3 text-sm font-black text-violet-200 shadow-2xl" style={{ "--r": "4deg", animationDelay: "-3s" } as React.CSSProperties}>
+                  ✦ {ar ? "وصل AI يلخّص بموافقتك" : "Wasl AI, with consent"}
+                </div>
+              </div>
+            </div>
+            {/* honest stats, broken grid with giant numerals */}
+            <div className="mt-32 grid grid-cols-2 gap-x-6 gap-y-14 lg:grid-cols-4">
+              {t.stats.map((s, i) => (
+                <Reveal key={s.label} delay={i * 110} className={i % 2 ? "translate-y-8" : ""}>
+                  <p className="text-outline text-7xl font-black leading-none sm:text-8xl" dir="ltr"><CountUp value={s.v} suffix={s.s} /></p>
+                  <p className="mt-4 max-w-[16rem] font-semibold leading-8 text-slate-400">{s.label}</p>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* ---------- MARQUEE ---------- */}
-        <div className="marquee-wrap relative overflow-hidden border-y border-white/10 bg-white/[.025] py-5" aria-hidden="true">
-          <div className="marquee-track gap-0">
+        {/* marquee */}
+        <div className="marquee-wrap relative -rotate-1 overflow-hidden border-y border-white/10 bg-white/[.02] py-5" aria-hidden="true">
+          <div className="marquee-track">
             {[0, 1].map((half) => (
               <div key={half} className="flex shrink-0 items-center">
                 {t.marquee.map((m) => (
-                  <span key={`${half}-${m}`} className="flex items-center gap-6 px-6 text-lg font-black text-slate-300">
-                    {m} <span className="text-gradient">✦</span>
-                  </span>
+                  <span key={`${half}-${m}`} className="flex items-center gap-8 px-8 text-xl font-black text-slate-400">{m}<span className="text-teal-300">✦</span></span>
                 ))}
               </div>
             ))}
           </div>
         </div>
 
-        {/* ---------- FEATURES BENTO ---------- */}
-        <section id="features" className="relative scroll-mt-24 py-28">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <SectionHead eyebrow={t.featuresEyebrow} title={t.featuresTitle} sub={t.featuresSub} />
-            <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {t.features.map(([icon, title, body, wide], i) => (
-                <Reveal key={title} delay={(i % 4) * 100} className={wide ? "sm:col-span-2 lg:row-span-2" : ""}>
-                  <Glow className={`glass card-hover flex h-full flex-col rounded-[1.9rem] ${wide ? "justify-center p-10" : "p-7"}`}>
-                    <span className={`flex items-center justify-center rounded-3xl bg-gradient-to-br from-teal-400/25 to-violet-500/25 ${wide ? "h-20 w-20 text-5xl" : "h-14 w-14 text-3xl"}`} aria-hidden="true">{icon}</span>
-                    <h3 className={`mt-5 font-black ${wide ? "text-3xl" : "text-xl"}`}>{title}</h3>
-                    <p className={`mt-2.5 leading-8 text-slate-400 ${wide ? "text-lg" : ""}`}>{body}</p>
-                  </Glow>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ---------- SHOWCASE ---------- */}
-        <section id="showcase" className="relative scroll-mt-24 overflow-hidden py-28">
-          <Backdrop />
-          <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-            <SectionHead eyebrow={t.showcaseEyebrow} title={t.showcaseTitle} sub={t.showcaseSub} />
-            <Reveal delay={120} className="mt-12">
-              <FeatureTabs tabs={[...t.tabs]} label={t.showcaseEyebrow} />
-            </Reveal>
-          </div>
-        </section>
-
-        {/* ---------- PRIVACY ---------- */}
-        <section id="privacy" className="relative scroll-mt-24 py-28">
-          <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2">
+        {/* ===== FEATURES: horizontal snap rail ===== */}
+        <section id="features" className="relative scroll-mt-24 py-32">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:ps-36">
             <Reveal>
-              <p className="text-sm font-black uppercase tracking-[.25em] text-teal-300">🛡️ {t.privacyEyebrow}</p>
-              <h2 className="mt-4 text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">{t.privacyTitle}</h2>
-              <p className="mt-6 text-lg leading-9 text-slate-400">{t.privacyNote}</p>
-              <a href={t.privacyHref} className="glass mt-9 inline-flex min-h-[58px] items-center rounded-full px-8 font-black text-teal-200 transition hover:border-teal-300/60 hover:text-teal-100">{t.privacyLink} ←</a>
+              <Eyebrow>{t.featuresEyebrow}</Eyebrow>
+              <h2 className="mt-6 max-w-3xl text-5xl font-black leading-tight sm:text-6xl">{t.featuresTitle}</h2>
+              <p className="mt-6 max-w-2xl text-lg leading-9 text-slate-400">{t.featuresSub}</p>
+              <p aria-hidden="true" className="mt-8 text-sm font-black tracking-[.3em] text-slate-600">{ar ? "اسحب ←" : "SWIPE →"}</p>
             </Reveal>
-            <div className="grid gap-5 sm:grid-cols-2">
+          </div>
+          <div className="snap-row no-scrollbar mt-12 flex gap-6 overflow-x-auto px-5 pb-6 pt-4 sm:px-8 lg:ps-36">
+            {t.features.map(([icon, title, body], i) => (
+              <article key={title} className={`glass-deep relative flex min-h-[24rem] w-[80vw] shrink-0 flex-col rounded-[2rem] p-8 sm:w-[24rem] ${i % 2 ? "translate-y-6 rotate-1" : "-rotate-1"}`}>
+                <span aria-hidden="true" className="text-outline-faint absolute end-5 top-3 text-8xl font-black">{String(i + 1).padStart(2, "0")}</span>
+                <span className="text-5xl" aria-hidden="true">{icon}</span>
+                <h3 className="mt-auto pt-16 text-3xl font-black leading-tight">{title}</h3>
+                <p className="mt-4 text-lg leading-9 text-slate-400">{body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ===== SHOWCASE ===== */}
+        <section id="showcase" className="relative scroll-mt-24 overflow-hidden py-32">
+          <Backdrop />
+          <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:ps-36">
+            <Reveal>
+              <Eyebrow>{t.showcaseEyebrow}</Eyebrow>
+              <h2 className="mt-6 text-5xl font-black leading-tight sm:text-6xl">{t.showcaseTitle}</h2>
+              <p className="mt-6 text-lg text-slate-400">{t.showcaseSub}</p>
+            </Reveal>
+            <Reveal delay={120} className="mt-14"><FeatureTabs tabs={[...t.tabs]} label={t.showcaseEyebrow} /></Reveal>
+          </div>
+        </section>
+
+        {/* ===== PRIVACY: vertical spine + offset rows ===== */}
+        <section id="privacy" className="relative scroll-mt-24 py-32">
+          <div className="mx-auto grid max-w-7xl gap-16 px-5 sm:px-8 lg:grid-cols-12 lg:ps-36">
+            <Reveal className="lg:col-span-5">
+              <div className="lg:sticky lg:top-32">
+                <Eyebrow>{t.privacyEyebrow}</Eyebrow>
+                <h2 className="mt-6 text-5xl font-black leading-tight sm:text-6xl">{t.privacyTitle}</h2>
+                <p className="mt-7 text-lg leading-9 text-slate-400">{t.privacyNote}</p>
+                <a href={t.privacyHref} className="mt-9 inline-flex min-h-[52px] items-center gap-3 font-black text-teal-200">
+                  <span className="underline decoration-teal-300/60 decoration-2 underline-offset-8">{t.privacyLink}</span>
+                  <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full border border-teal-300/40">↗</span>
+                </a>
+              </div>
+            </Reveal>
+            <div className="space-y-6 lg:col-span-7">
               {t.privacy.map(([title, body], i) => (
-                <Reveal key={title} delay={i * 110}>
-                  <Glow className="glass card-hover h-full rounded-[1.9rem] p-7">
-                    <span className="text-4xl" aria-hidden="true">🛡️</span>
-                    <h3 className="mt-4 text-lg font-black">{title}</h3>
-                    <p className="mt-2 leading-7 text-slate-400">{body}</p>
+                <Reveal key={title} delay={i * 90} className={i % 2 ? "sm:ms-16" : "sm:me-16"}>
+                  <Glow className="glass card-hover flex gap-6 rounded-[2rem] p-8">
+                    <span aria-hidden="true" className="text-outline text-6xl font-black leading-none">{i + 1}</span>
+                    <span>
+                      <h3 className="text-2xl font-black">{title}</h3>
+                      <p className="mt-2 text-lg leading-8 text-slate-400">{body}</p>
+                    </span>
                   </Glow>
                 </Reveal>
               ))}
@@ -331,91 +375,87 @@ export default function HomePage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        {/* ---------- AI ---------- */}
-        <section id="ai" className="relative scroll-mt-24 py-28">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        {/* ===== AI: diagonal band ===== */}
+        <section id="ai" className="clip-slant relative scroll-mt-24 overflow-hidden bg-gradient-to-br from-violet-950/70 via-[#0a1122] to-teal-950/60 py-40">
+          <div aria-hidden="true" className="stars absolute inset-0 opacity-50" />
+          <div aria-hidden="true" className="text-outline-faint pointer-events-none absolute end-0 top-6 select-none text-[16rem] font-black leading-none">✦</div>
+          <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:ps-36">
             <Reveal>
-              <div className="glass-deep relative overflow-hidden rounded-[2.6rem] p-8 sm:p-14">
-                <div aria-hidden="true" className="anim-drift absolute -top-28 end-0 h-80 w-80 rounded-full bg-violet-500/25 blur-[95px]" />
-                <div aria-hidden="true" className="stars absolute inset-0 opacity-60" />
-                <div className="relative">
-                  <p className="text-sm font-black uppercase tracking-[.25em] text-violet-300">✦ {t.aiEyebrow}</p>
-                  <h2 className="mt-4 text-4xl font-black sm:text-5xl lg:text-6xl">{t.aiTitle}</h2>
-                  <p className="mt-5 max-w-3xl text-lg leading-9 text-slate-300">{t.aiSub}</p>
-                  <div className="mt-10">
-                    <AiDemo prompts={[...t.aiPrompts]} />
-                  </div>
-                </div>
-              </div>
+              <Eyebrow>{t.aiEyebrow}</Eyebrow>
+              <h2 className="mt-6 max-w-3xl text-5xl font-black leading-tight sm:text-6xl">{t.aiTitle}</h2>
+              <p className="mt-6 max-w-2xl text-lg leading-9 text-slate-300">{t.aiSub}</p>
             </Reveal>
+            <Reveal delay={120} className="mt-12 max-w-3xl"><AiDemo prompts={[...t.aiPrompts]} /></Reveal>
           </div>
         </section>
 
-        {/* ---------- COMPARE ---------- */}
-        <section id="compare" className="relative scroll-mt-24 overflow-hidden py-28">
+        {/* ===== COMPARE: visual app cards, not a table ===== */}
+        <section id="compare" className="relative scroll-mt-24 overflow-hidden py-32">
           <Backdrop />
-          <div className="relative mx-auto max-w-5xl px-4 sm:px-6">
-            <SectionHead eyebrow={t.compareEyebrow} title={t.compareTitle} sub={t.compareSub} center />
-            <Reveal delay={120} className="mt-14">
-              <div className="glass-deep overflow-x-auto rounded-[2rem] p-2 sm:p-4">
-                <table className="w-full min-w-[560px] border-collapse text-center">
-                  <thead>
-                    <tr>
-                      {t.compareHead.map((h, i) => (
-                        <th key={h} scope="col" className={`px-4 py-5 text-base font-black sm:text-lg ${i === 0 ? "text-start" : ""} ${i === 1 ? "rounded-t-3xl bg-gradient-to-b from-teal-400/25 to-teal-400/5 text-teal-200" : "text-slate-300"}`}>
-                          {i === 1 ? <span className="flex items-center justify-center gap-2"><Logo size={26} />{h}</span> : h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {t.compareRows.map((row) => (
-                      <tr key={row[0]} className="border-t border-white/[.07] transition hover:bg-white/[.03]">
-                        {row.map((cell, i) => (
-                          <td key={i} className={`px-4 py-4 font-bold ${i === 0 ? "text-start text-slate-200" : ""} ${i === 1 ? "bg-teal-400/[.06] text-teal-300" : "text-slate-400"}`}>
-                            {cell === "✓" ? <span className="text-xl" aria-label="✓">✓</span> : cell}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="mt-5 text-center text-sm leading-7 text-slate-500">{t.compareNote}</p>
+          <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:ps-36">
+            <Reveal>
+              <Eyebrow>{t.compareEyebrow}</Eyebrow>
+              <h2 className="mt-6 text-5xl font-black leading-tight sm:text-6xl">{t.compareTitle}</h2>
+              <p className="mt-6 text-lg text-slate-400">{t.compareSub}</p>
             </Reveal>
           </div>
+          <div className="snap-row no-scrollbar relative mt-16 flex items-start gap-6 overflow-x-auto px-5 pb-8 pt-4 sm:px-8 lg:ps-36">
+            {compareApps.map((a, ai) => (
+              <article key={a.app} className={`w-[82vw] shrink-0 rounded-[2rem] p-8 sm:w-[22rem] ${ai === 0 ? "glass-deep -rotate-1 border-teal-300/40 shadow-2xl shadow-teal-500/10 lg:-translate-y-6" : "glass rotate-1 opacity-90"}`}>
+                <div className="flex items-center justify-between">
+                  <h3 className={`flex items-center gap-3 text-2xl font-black ${ai === 0 ? "text-teal-200" : "text-slate-300"}`}>
+                    {ai === 0 ? <Logo size={34} /> : null}{a.app}
+                  </h3>
+                  <span className="text-outline text-5xl font-black" dir="ltr">{a.score}/{t.compareRows.length}</span>
+                </div>
+                <div aria-hidden="true" className="mt-5 h-2 overflow-hidden rounded-full bg-white/10">
+                  <div className={`h-full rounded-full ${ai === 0 ? "acid" : "bg-slate-500"}`} style={{ width: `${(a.score / t.compareRows.length) * 100}%` }} />
+                </div>
+                <ul className="mt-7 space-y-4">
+                  {a.rows.map((r) => (
+                    <li key={r.feature} className="flex items-start justify-between gap-4 border-b border-white/[.06] pb-3">
+                      <span className="font-semibold leading-7 text-slate-300">{r.feature}</span>
+                      <span className={`shrink-0 font-black ${r.value === "✓" ? "text-teal-300" : "text-slate-500"}`}>{r.value}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+          <p className="relative mx-auto max-w-4xl px-5 text-sm leading-7 text-slate-500 sm:px-8 lg:ps-36">{t.compareNote}</p>
         </section>
 
-        {/* ---------- STEPS ---------- */}
-        <section className="relative py-28">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <Reveal><h2 className="text-4xl font-black sm:text-5xl lg:text-6xl">{t.stepsTitle}</h2></Reveal>
-            <ol className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {/* ===== STEPS: staircase ===== */}
+        <section className="relative py-32">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:ps-36">
+            <Reveal><h2 className="max-w-2xl text-5xl font-black leading-tight sm:text-6xl">{t.stepsTitle}</h2></Reveal>
+            <ol className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {t.steps.map(([title, body], i) => (
-                <Reveal as="li" key={title} delay={i * 110}>
-                  <Glow className="glass card-hover relative h-full rounded-[1.9rem] p-7 pt-12">
-                    <span className="text-gradient absolute -top-6 start-6 text-7xl font-black" aria-hidden="true">{i + 1}</span>
-                    <h3 className="mt-4 text-xl font-black">{title}</h3>
-                    <p className="mt-2 leading-7 text-slate-400">{body}</p>
-                  </Glow>
+                <Reveal as="li" key={title} delay={i * 110} className={["", "lg:translate-y-10", "lg:translate-y-20", "lg:translate-y-32"][i]}>
+                  <div className="glass-deep relative h-full rounded-[2rem] p-8">
+                    <span aria-hidden="true" className="text-outline block text-8xl font-black leading-none">{i + 1}</span>
+                    <h3 className="mt-6 text-2xl font-black">{title}</h3>
+                    <p className="mt-3 leading-8 text-slate-400">{body}</p>
+                  </div>
                 </Reveal>
               ))}
             </ol>
           </div>
         </section>
 
-        {/* ---------- FAQ ---------- */}
-        <section id="faq" className="relative scroll-mt-24 py-28">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6">
-            <Reveal><h2 className="text-center text-4xl font-black sm:text-5xl lg:text-6xl">{t.faqTitle}</h2></Reveal>
-            <div className="mt-14 space-y-4">
+        {/* ===== FAQ: alternating offsets ===== */}
+        <section id="faq" className="relative scroll-mt-24 py-32 lg:pt-56">
+          <div className="mx-auto max-w-5xl px-5 sm:px-8 lg:ps-36">
+            <Reveal><h2 className="text-5xl font-black leading-tight sm:text-6xl">{t.faqTitle}</h2></Reveal>
+            <div className="mt-16 space-y-5">
               {t.faqs.map(([q, a], i) => (
-                <Reveal key={q} delay={i * 60}>
-                  <details className="glass rounded-3xl px-6 transition hover:border-teal-300/40">
-                    <summary className="flex min-h-[68px] items-center justify-between gap-4 py-3 text-lg font-black">
-                      {q}<span className="faq-chevron flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-400/15 text-teal-300" aria-hidden="true">▾</span>
+                <Reveal key={q} delay={i * 50} className={i % 2 ? "sm:ms-20" : "sm:me-20"}>
+                  <details className="glass rounded-[1.6rem] px-7 transition hover:border-teal-300/40">
+                    <summary className="flex min-h-[72px] items-center justify-between gap-4 py-3 text-lg font-black">
+                      <span className="flex items-baseline gap-4"><span aria-hidden="true" className="text-outline text-2xl font-black">{String(i + 1).padStart(2, "0")}</span>{q}</span>
+                      <span className="faq-chevron flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-teal-300/40 text-teal-300" aria-hidden="true">▾</span>
                     </summary>
-                    <p className="pb-6 leading-8 text-slate-300">{a}</p>
+                    <p className="pb-7 ps-12 leading-9 text-slate-300">{a}</p>
                   </details>
                 </Reveal>
               ))}
@@ -423,18 +463,24 @@ export default function HomePage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        {/* ---------- GIANT CTA ---------- */}
-        <section className="relative overflow-hidden py-36 text-center">
+        {/* ===== GIANT CTA ===== */}
+        <section className="relative overflow-hidden py-40">
           <Backdrop />
-          <div aria-hidden="true" className="ring-conic anim-spin-slow absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50" />
-          <Reveal className="relative mx-auto max-w-3xl px-4 sm:px-6">
-            <div className="flex justify-center"><Logo size={96} /></div>
-            <h2 className="mt-9 text-6xl font-black leading-tight sm:text-7xl">{t.ctaTitle}</h2>
+          <div aria-hidden="true" className="text-outline-faint pointer-events-none absolute inset-x-0 top-4 select-none text-center text-[30vw] font-black leading-none lg:text-[20rem]">
+            {ar ? "وصل" : "WASL"}
+          </div>
+          <Reveal className="relative mx-auto max-w-3xl px-5 text-center sm:px-8">
+            <div className="flex justify-center"><span className="-rotate-6"><Logo size={92} /></span></div>
+            <h2 className="mt-10 text-6xl font-black leading-tight sm:text-7xl">{t.ctaTitle}</h2>
             <p className="mx-auto mt-6 max-w-xl text-lg leading-9 text-slate-300">{t.ctaSub}</p>
-            <a href={APK_DOWNLOAD_URL} className="btn-beam anim-pulse-ring mt-11 inline-flex min-h-[70px] items-center rounded-full bg-gradient-to-l from-teal-300 via-sky-400 to-violet-400 px-12 text-xl font-black text-[#04211c] transition hover:scale-[1.04] hover:brightness-110">
-              ⬇ {t.download}
+            <a href={APK_DOWNLOAD_URL} className="glass-deep clip-ticket group mx-auto mt-12 flex max-w-md items-stretch overflow-hidden text-start transition hover:border-teal-300/50">
+              <span className="flex flex-1 flex-col justify-center px-7 py-5">
+                <span className="text-2xl font-black">{t.download}</span>
+                <span className="mt-1 text-sm font-bold text-slate-400" dir="ltr">{APP_VERSION} · {APK_SIZE}</span>
+              </span>
+              <span aria-hidden="true" className="perforation my-4" />
+              <span className="acid flex w-24 items-center justify-center text-4xl font-black text-[#0a1f05]">↓</span>
             </a>
-            <p className="mt-6 text-sm font-semibold text-slate-400">{t.meta}</p>
           </Reveal>
         </section>
       </main>
