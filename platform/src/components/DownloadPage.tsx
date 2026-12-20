@@ -100,8 +100,30 @@ export default function DownloadPage({ locale }: { locale: Locale }) {
               ))}
             </div>
           </section>
+          <section id="iphone" aria-labelledby="iphone-heading" className="mt-10 scroll-mt-28 rounded-[26px] border border-border/70 bg-muted/30 p-5 sm:p-6">
+            <h2 id="iphone-heading" className="text-xl font-extrabold tracking-tight">{ar ? "على آيفون؟" : "On iPhone?"}</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              {ar
+                ? "لا يوجد تطبيق iOS في المتجر بعد، ولا ندّعي غير ذلك. اليوم تصل إلى حسابك ومحادثاتك من نسخة الويب، وتضيفها إلى الشاشة الرئيسية لتعمل كأيقونة تطبيق."
+                : "There is no iOS app in the store yet, and we will not pretend otherwise. Today you reach your account and chats through the web app, and you can add it to your Home Screen so it opens like an app icon."}
+            </p>
+            <ol className="mt-4 list-decimal space-y-1.5 ps-5 text-sm leading-relaxed text-muted-foreground">
+              {(ar
+                ? ["افتح نسخة الويب من الزر أدناه في Safari وسجّل دخولك بحسابك نفسه.","اضغط زر المشاركة في Safari.","اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».","افتح أيقونة وصل شات من شاشتك الرئيسية بعد ذلك مباشرة."]
+                : ["Open the web app from the button below in Safari and sign in with the same account.","Tap the Share button in Safari.","Choose “Add to Home Screen”, then “Add”.","After that, open the Wasl Chat icon straight from your Home Screen."]
+              ).map((step) => (<li key={step}>{step}</li>))}
+            </ol>
+            <a href={WEB_APP_URL} className="mt-5 flex min-h-12 w-full items-center justify-center rounded-full border bg-background px-5 text-sm font-bold transition-colors hover:bg-accent sm:w-auto sm:inline-flex">
+              {ar ? "افتح نسخة الويب على آيفون" : "Open the web app on iPhone"}
+            </a>
+            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+              {ar
+                ? "بصراحة: إشعارات نسخة الويب على آيفون محدودة مقارنة بتطبيق أندرويد، وبعض مزايا الجهاز قد لا تعمل. حسابك ومحادثاتك نفسها بلا حساب ثانٍ."
+                : "Plainly: web notifications on iPhone are limited compared with the Android app, and some device features may not work. It is the same account and chats, no second account."}
+            </p>
+          </section>
           <InviteFriends locale={locale} className="mt-10 text-start" />
-          <p className="mt-6 text-xs text-muted-foreground">{ar ? "المحادثات الخاصة مشفّرة من طرف لطرف؛ القنوات العامة ليست مشفّرة طرفياً بطبيعتها. نسخة آيفون قريباً." : "Private chats are end-to-end encrypted; public channels are not, by nature. iPhone version coming soon."}</p>
+          <p className="mt-6 text-xs text-muted-foreground">{ar ? "المحادثات الخاصة مشفّرة من طرف لطرف؛ القنوات العامة ليست مشفّرة طرفياً بطبيعتها. وعلى آيفون: نسخة الويب اليوم كما في قسم «على آيفون؟» أعلاه." : "Private chats are end-to-end encrypted; public channels are not, by nature. On iPhone: the web app today, as in the “On iPhone?” section above."}</p>
         </section>
       </main>
     </SiteChrome>
