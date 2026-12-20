@@ -90,6 +90,19 @@ export async function signOut(token?: string) {
   try { if (token) await authFetch("/logout", { method: "POST" }, token); } catch {}
   saveSession(null);
 }
+// Revoke every other session (lost/stolen device) while keeping this one.
+// GoTrue scope=others invalidates other refresh tokens server-side; this
+// device's stored session is deliberately left untouched.
+export async function signOutOtherDevices(token: string) {
+  return authFetch("/logout?scope=others", { method: "POST" }, token);
+}
+// Request an email change. Supabase sends confirmation link(s); the address
+// only changes after confirmation, so callers must not claim it changed yet.
+export async function changeEmail(token: string, email: string) {
+  return authFetch("/user", {
+    method: "PUT", body: JSON.stringify({ email }),
+  }, token);
+}
 export function oauthUrl(provider: "google" | "github", redirectTo: string): string {
   return `${URL_}/auth/v1/authorize?provider=${provider}&redirect_to=${encodeURIComponent(redirectTo)}`;
 }
