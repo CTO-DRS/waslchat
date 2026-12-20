@@ -165,6 +165,59 @@ export async function updatePassword(token: string, password: string) {
   }, token);
 }
 
+// --- Two-factor authentication (TOTP) --------------------------------
+// GoTrue MFA, entirely with the user's own session: no server key, no
+// migration. Enrolling alone does not protect sign-in; the caller must
+// step an aal1 session up to aal2 (challenge + verify) whenever a
+// verified factor exists, which AuthPages does on login and on the
+// account page. RLS policies do not require aal2 today, so this guards
+// the website surfaces; the app must enforce the same step-up.
+export type MfaFactor = {
+  id: string;
+  factor_type?: string;
+  status?: string;
+  friendly_name?: string;
+};
+
+// The verified TOTP factor, if the account has two-factor on.
+export function verifiedTotpFactor(factors: MfaFactor[] | undefined | null): MfaFactor | null {
+  return (factors ?? []).find((f) => f.factor_type === "totp" && f.status === "verified") ?? null;
+}
+
+// Assurance level claim ("aal1" | "aal2") from the access token payload.
+// Display/gating only — the server verifies the signature.
+export function sessionAal(accessToken: string): string | null {
+  try {
+    const payload = accessToken.split(".")[1];
+    if (!payload) return null;
+    const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
+    return (JSON.parse(json)?.aal as string) ?? null;
+  } catch { return null; }
+}
+
+export async function enrollTotp(token: string) {
+  return authFetch("/factors", {
+    method: "POST",
+    body: JSON.stringify({ factor_type: "totp", friendly_name: "Wasl Chat" }),
+  }, token) as Promise<{ id: string; totp?: { qr_code?: string; secret?: string; uri?: string } }>;
+}
+export async function challengeFactor(token: string, factorId: string) {
+  return authFetch(`/factors/${encodeURIComponent(factorId)}/challenge`, {
+    method: "POST", body: JSON.stringify({}),
+  }, token) as Promise<{ id: string }>;
+}
+// Verifying returns a fresh aal2 session; persist it like any sign-in.
+export async function verifyFactor(token: string, factorId: string, challengeId: string, code: string): Promise<Session> {
+  const s = await authFetch(`/factors/${encodeURIComponent(factorId)}/verify`, {
+    method: "POST",
+    body: JSON.stringify({ challenge_id: challengeId, code }),
+  }, token);
+  saveSession(s); return s as Session;
+}
+export async function unenrollFactor(token: string, factorId: string) {
+  return authFetch(`/factors/${encodeURIComponent(factorId)}`, { method: "DELETE" }, token);
+}
+
 // True when the current URL hash is a password-recovery return.
 export function isRecoveryHash(): boolean {
   if (typeof window === "undefined") return false;
