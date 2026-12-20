@@ -11,10 +11,11 @@ export const metadata: Metadata = {
   description: "وصل شات تطبيق مراسلة عربي مجاني: محادثات خاصة مشفّرة، مجموعات، مجتمعات وقنوات، ومساعد ذكي.",
   applicationName: "Wasl Chat",
   manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "وصل شات", statusBarStyle: "black-translucent" },
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     shortcut: ["/icon.svg"],
-    apple: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
   },
   alternates: { languages: { ar: "/", en: "/en" } },
   openGraph: { title: "وصل شات · تواصل بلا حدود، بخصوصية تامة", description: "وصل شات تطبيق مراسلة عربي مجاني: محادثات خاصة مشفّرة، مجموعات، مجتمعات وقنوات، ومساعد ذكي.", type: "website", locale: "ar_AR", url: "https://waslchat.app/", siteName: "Wasl Chat", images: [{ url: "/hero.jpg", width: 1600, height: 873, alt: "Wasl Chat" }] },
