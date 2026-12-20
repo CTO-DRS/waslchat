@@ -5,7 +5,8 @@ import {
   supabaseConfigured, signIn, signUp, recover, getUser, signOut,
   googleUrl, githubUrl, magicLink, validSession, updatePassword,
   updateUserMetadata, isRecoveryHash, captureHashSession, signOutOtherDevices,
-  changeEmail, type Session,
+  changeEmail, verifiedTotpFactor, sessionAal, enrollTotp, challengeFactor,
+  verifyFactor, unenrollFactor, type Session, type MfaFactor,
 } from "@/lib/supabase";
 import { InviteFriends } from "@/components/InviteFriends";
 
@@ -64,6 +65,22 @@ const t = {
     signOutOthers: "تسجيل الخروج من الأجهزة الأخرى",
     signOutOthersConfirm: "سيُسجَّل الخروج من كل جلساتك الأخرى فوراً. تأكيد؟",
     signOutOthersDone: "تم تسجيل الخروج من الأجهزة الأخرى ✓ جلستك هنا ما زالت نشطة.",
+    twoFactor: "التحقق بخطوتين",
+    twoFactorHint: "طبقة حماية ثانية: رمز من تطبيق مصادقة (مثل Google Authenticator) يُطلب عند الدخول هنا حتى لو سُرقت كلمة المرور. احفظ سر الإعداد في مكان آمن؛ بدونه وبدون التطبيق قد تفقد الوصول.",
+    twoFactorOn: "التحقق بخطوتين مفعّل ✓",
+    twoFactorOff: "التحقق بخطوتين غير مفعّل",
+    twoFactorEnable: "تفعيل التحقق بخطوتين",
+    twoFactorScan: "امسح الرمز بتطبيق المصادقة، أو أدخل السر يدوياً، ثم اكتب الرمز المكوّن من 6 أرقام للتأكيد.",
+    twoFactorSecret: "السر اليدوي",
+    twoFactorCode: "رمز التحقق (6 أرقام)",
+    twoFactorVerify: "تأكيد وتفعيل",
+    twoFactorDisable: "إيقاف التحقق بخطوتين",
+    twoFactorDisableConfirm: "سيُطلب رمزك فقط هذه المرة الأخيرة؛ بعد الإيقاف يكفي الدخول بكلمة المرور وحدها. تأكيد؟",
+    twoFactorEnabled: "تم تفعيل التحقق بخطوتين ✓ سيُطلب الرمز عند دخولك القادم هنا.",
+    twoFactorDisabled: "تم إيقاف التحقق بخطوتين.",
+    twoFactorStepUp: "أدخل رمز التحقق بخطوتين من تطبيق المصادقة لإتمام الدخول.",
+    twoFactorSubmit: "تحقق وأكمل",
+    errTwoFactorCode: "الرمز غير صحيح أو منتهٍ. جرّب الرمز الحالي في التطبيق.",
   },
   en: {
     login: "Sign in", register: "Create account", account: "My account",
@@ -119,6 +136,22 @@ const t = {
     signOutOthers: "Sign out other devices",
     signOutOthersConfirm: "All your other sessions will be signed out immediately. Continue?",
     signOutOthersDone: "Other devices signed out ✓ This session is still active.",
+    twoFactor: "Two-factor authentication",
+    twoFactorHint: "A second layer: a code from an authenticator app (such as Google Authenticator) is required when signing in here, even if your password is stolen. Keep the setup secret somewhere safe; without it and the app you could lose access.",
+    twoFactorOn: "Two-factor authentication is on ✓",
+    twoFactorOff: "Two-factor authentication is off",
+    twoFactorEnable: "Enable two-factor authentication",
+    twoFactorScan: "Scan the code with your authenticator app, or enter the secret manually, then type the 6-digit code to confirm.",
+    twoFactorSecret: "Manual secret",
+    twoFactorCode: "Verification code (6 digits)",
+    twoFactorVerify: "Confirm and enable",
+    twoFactorDisable: "Turn off two-factor authentication",
+    twoFactorDisableConfirm: "After turning it off, your password alone will be enough to sign in here. Continue?",
+    twoFactorEnabled: "Two-factor authentication enabled ✓ The code will be required at your next sign-in here.",
+    twoFactorDisabled: "Two-factor authentication turned off.",
+    twoFactorStepUp: "Enter the two-factor code from your authenticator app to finish signing in.",
+    twoFactorSubmit: "Verify and continue",
+    errTwoFactorCode: "That code is incorrect or expired. Try the current code in the app.",
   },
 };
 
@@ -181,13 +214,23 @@ function AuthForm({ locale, mode }: { locale: Locale; mode: "login" | "register"
   const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
   const [magicOpen, setMagicOpen] = useState(false);
+  const [mfa, setMfa] = useState<{ token: string; factorId: string } | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
 
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setMsg("");
     try {
       const redirect = `${window.location.origin}${base}/account`;
       if (mode === "login") {
-        await signIn(email.trim(), password);
+        const sess = await signIn(email.trim(), password);
+        // Two-factor accounts must step up to aal2 before entering.
+        const u = (await getUser(sess.access_token)) as { factors?: MfaFactor[] };
+        const factor = verifiedTotpFactor(u?.factors);
+        if (factor && sessionAal(sess.access_token) !== "aal2") {
+          setMfa({ token: sess.access_token, factorId: factor.id });
+          setMsg(s.twoFactorStepUp);
+          return;
+        }
         window.location.href = `${base}/account`;
       } else {
         const res = await signUp(email.trim(), password, redirect);
@@ -199,6 +242,17 @@ function AuthForm({ locale, mode }: { locale: Locale; mode: "login" | "register"
         setMsg(s.checkMail);
       }
     } catch (e) { setMsg(authErrorMessage(e, s)); } finally { setBusy(false); }
+  }
+  async function submitMfa(e: FormEvent) {
+    e.preventDefault();
+    if (!mfa) return;
+    setBusy(true); setMsg("");
+    try {
+      const ch = await challengeFactor(mfa.token, mfa.factorId);
+      await verifyFactor(mfa.token, mfa.factorId, ch.id, mfaCode.trim());
+      window.location.href = `${base}/account`;
+    } catch { setMsg(s.errTwoFactorCode); }
+    finally { setBusy(false); }
   }
   async function forgot() {
     if (!email.trim()) { setMsg(s.email); return; }
@@ -221,6 +275,22 @@ function AuthForm({ locale, mode }: { locale: Locale; mode: "login" | "register"
         <p className="mt-6 rounded-2xl border border-teal-500/30 bg-teal-500/10 p-4 text-sm">{s.notConfigured}</p>
         <a href="/web" className={`${primaryCls} mt-4`}>{s.web}</a>
         <a href={`${base}/download`} className={`${ghostCls} mt-3`}>{s.download}</a>
+      </Shell>
+    );
+  }
+  if (mfa) {
+    return (
+      <Shell locale={locale} title={s.twoFactor}>
+        <form onSubmit={submitMfa} className="mt-6 flex flex-col gap-4">
+          <p className="text-sm leading-relaxed text-muted-foreground">{s.twoFactorStepUp}</p>
+          <label className="text-sm font-medium">{s.twoFactorCode}
+            <input type="text" required inputMode="numeric" autoComplete="one-time-code" dir="ltr"
+              pattern="[0-9]{6}" maxLength={6} placeholder="123456"
+              value={mfaCode} onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ""))} className={inputCls} />
+          </label>
+          {msg && <p role="status" className="rounded-2xl border border-teal-500/30 bg-teal-500/10 p-3 text-sm">{msg}</p>}
+          <button type="submit" disabled={busy} className={primaryCls}>{s.twoFactorSubmit}</button>
+        </form>
       </Shell>
     );
   }
@@ -406,11 +476,17 @@ type AccountUser = {
   user_metadata?: Record<string, unknown>;
   app_metadata?: { provider?: string; providers?: string[] };
   identities?: { provider?: string; created_at?: string; last_sign_in_at?: string }[];
+  factors?: MfaFactor[];
 };
 
 export function AccountPage({ locale }: { locale: Locale }) {
   const s = t[locale]; const base = locale === "ar" ? "" : "/en";
-  const [state, setState] = useState<"loading" | "in" | "out">("loading");
+  const [state, setState] = useState<"loading" | "in" | "out" | "mfa">("loading");
+  const [mfaFactorId, setMfaFactorId] = useState(""); const [mfaCode, setMfaCode] = useState("");
+  const [mfaMsg, setMfaMsg] = useState(""); const [mfaBusy, setMfaBusy] = useState(false);
+  const [enroll, setEnroll] = useState<{ id: string; qr?: string; secret?: string } | null>(null);
+  const [enrollCode, setEnrollCode] = useState("");
+  const [tfMsg, setTfMsg] = useState(""); const [tfBusy, setTfBusy] = useState(false);
   const [email, setEmail] = useState(""); const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<AccountUser | null>(null);
   const [name, setName] = useState("");
@@ -430,7 +506,13 @@ export function AccountPage({ locale }: { locale: Locale }) {
         setEmail(u?.email ?? sess.user?.email ?? "");
         const meta = u?.user_metadata ?? {};
         setName(String(meta.display_name ?? meta.full_name ?? meta.name ?? ""));
-        setSession(sess); setState("in");
+        setSession(sess);
+        // OAuth / magic-link returns are aal1 too: gate the account page
+        // behind the code whenever two-factor is on.
+        const factor = verifiedTotpFactor(u?.factors);
+        if (factor && sessionAal(sess.access_token) !== "aal2") {
+          setMfaFactorId(factor.id); setState("mfa");
+        } else setState("in");
       } catch { setState("out"); }
     })();
   }, []);
@@ -498,6 +580,56 @@ export function AccountPage({ locale }: { locale: Locale }) {
     finally { setSessBusy(false); }
   }
 
+  async function submitMfaGate(e: FormEvent) {
+    e.preventDefault();
+    if (!session || !mfaFactorId) return;
+    setMfaBusy(true); setMfaMsg("");
+    try {
+      const ch = await challengeFactor(session.access_token, mfaFactorId);
+      const fresh = await verifyFactor(session.access_token, mfaFactorId, ch.id, mfaCode.trim());
+      setSession(fresh); setMfaCode(""); setState("in");
+    } catch { setMfaMsg(s.errTwoFactorCode); }
+    finally { setMfaBusy(false); }
+  }
+
+  async function startEnroll() {
+    if (!session) return;
+    setTfBusy(true); setTfMsg("");
+    try {
+      const res = await enrollTotp(session.access_token);
+      setEnroll({ id: res.id, qr: res.totp?.qr_code, secret: res.totp?.secret });
+    } catch (err) { setTfMsg(authErrorMessage(err, s)); }
+    finally { setTfBusy(false); }
+  }
+
+  async function confirmEnroll(e: FormEvent) {
+    e.preventDefault();
+    if (!session || !enroll) return;
+    setTfBusy(true); setTfMsg("");
+    try {
+      const ch = await challengeFactor(session.access_token, enroll.id);
+      const fresh = await verifyFactor(session.access_token, enroll.id, ch.id, enrollCode.trim());
+      setSession(fresh);
+      const u = (await getUser(fresh.access_token)) as AccountUser;
+      setUser(u); setEnroll(null); setEnrollCode("");
+      setTfMsg(s.twoFactorEnabled);
+    } catch { setTfMsg(s.errTwoFactorCode); }
+    finally { setTfBusy(false); }
+  }
+
+  async function disableTwoFactor() {
+    const factor = verifiedTotpFactor(user?.factors);
+    if (!session || !factor) return;
+    if (!window.confirm(s.twoFactorDisableConfirm)) return;
+    setTfBusy(true); setTfMsg("");
+    try {
+      await unenrollFactor(session.access_token, factor.id);
+      const u = (await getUser(session.access_token)) as AccountUser;
+      setUser(u); setTfMsg(s.twoFactorDisabled);
+    } catch (err) { setTfMsg(authErrorMessage(err, s)); }
+    finally { setTfBusy(false); }
+  }
+
   function exportData() {
     if (!user) return;
     // Only what this page can already see about the account. No session
@@ -544,6 +676,22 @@ export function AccountPage({ locale }: { locale: Locale }) {
           <a href={`${base}/login`} className={`${primaryCls} mt-4`}>{s.login}</a>
           <a href={`${base}/register`} className={`${ghostCls} mt-3`}>{s.register}</a>
         </>
+      )}
+      {state === "mfa" && (
+        <form onSubmit={submitMfaGate} className="mt-6 flex flex-col gap-4">
+          <p className="text-sm leading-relaxed text-muted-foreground">{s.twoFactorStepUp}</p>
+          <label className="text-sm font-medium">{s.twoFactorCode}
+            <input type="text" required inputMode="numeric" autoComplete="one-time-code" dir="ltr"
+              pattern="[0-9]{6}" maxLength={6} placeholder="123456"
+              value={mfaCode} onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ""))} className={inputCls} />
+          </label>
+          {mfaMsg && <p role="status" className="rounded-2xl border border-teal-500/30 bg-teal-500/10 p-3 text-sm">{mfaMsg}</p>}
+          <button type="submit" disabled={mfaBusy} className={primaryCls}>{s.twoFactorSubmit}</button>
+          <button type="button" className={ghostCls}
+            onClick={async () => { await signOut(session?.access_token); window.location.href = `${base}/login`; }}>
+            {s.logout}
+          </button>
+        </form>
       )}
       {state === "in" && (
         <div className="mt-6 flex flex-col gap-4">
@@ -618,6 +766,44 @@ export function AccountPage({ locale }: { locale: Locale }) {
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.sessionsHint}</p>
             {sessMsg && <p role="status" className="mt-3 rounded-2xl border border-teal-500/30 bg-teal-500/10 p-3 text-sm">{sessMsg}</p>}
             <button type="button" disabled={sessBusy} onClick={submitSignOutOthers} className={`${ghostCls} mt-3`}>{s.signOutOthers}</button>
+          </div>
+
+          <div className="rounded-2xl border border-border/70 bg-muted/30 p-4">
+            <h2 className="text-base font-extrabold">{s.twoFactor}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.twoFactorHint}</p>
+            <p className="mt-2 text-sm font-semibold">
+              {verifiedTotpFactor(user?.factors) ? s.twoFactorOn : s.twoFactorOff}
+            </p>
+            {tfMsg && <p role="status" className="mt-3 rounded-2xl border border-teal-500/30 bg-teal-500/10 p-3 text-sm">{tfMsg}</p>}
+            {!verifiedTotpFactor(user?.factors) && !enroll && (
+              <button type="button" disabled={tfBusy} onClick={startEnroll} className={`${primaryCls} mt-3`}>{s.twoFactorEnable}</button>
+            )}
+            {enroll && (
+              <form onSubmit={confirmEnroll} className="mt-3 flex flex-col gap-3">
+                <p className="text-sm leading-relaxed text-muted-foreground">{s.twoFactorScan}</p>
+                {enroll.qr && (
+                  // GoTrue returns the QR as an SVG data URI (CSP allows data: images).
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={enroll.qr} alt={s.twoFactor} width={192} height={192}
+                    className="mx-auto rounded-2xl bg-white p-2" />
+                )}
+                {enroll.secret && (
+                  <p className="break-all rounded-2xl border border-teal-500/30 bg-teal-500/5 p-3 text-sm">
+                    <span className="font-semibold">{s.twoFactorSecret}: </span>
+                    <span dir="ltr" className="font-mono">{enroll.secret}</span>
+                  </p>
+                )}
+                <label className="text-sm font-medium">{s.twoFactorCode}
+                  <input type="text" required inputMode="numeric" autoComplete="one-time-code" dir="ltr"
+                    pattern="[0-9]{6}" maxLength={6} placeholder="123456"
+                    value={enrollCode} onChange={(e) => setEnrollCode(e.target.value.replace(/\D/g, ""))} className={inputCls} />
+                </label>
+                <button type="submit" disabled={tfBusy} className={primaryCls}>{s.twoFactorVerify}</button>
+              </form>
+            )}
+            {verifiedTotpFactor(user?.factors) && (
+              <button type="button" disabled={tfBusy} onClick={disableTwoFactor} className={`${ghostCls} mt-3`}>{s.twoFactorDisable}</button>
+            )}
           </div>
 
           <div className="rounded-2xl border border-border/70 bg-muted/30 p-4">
