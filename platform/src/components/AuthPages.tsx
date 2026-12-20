@@ -4,7 +4,8 @@ import { SiteChrome, type Locale } from "@/components/SiteChrome";
 import {
   supabaseConfigured, signIn, signUp, recover, getUser, signOut,
   googleUrl, githubUrl, magicLink, validSession, updatePassword,
-  updateUserMetadata, isRecoveryHash, captureHashSession, type Session,
+  updateUserMetadata, isRecoveryHash, captureHashSession, signOutOtherDevices,
+  changeEmail, type Session,
 } from "@/lib/supabase";
 import { InviteFriends } from "@/components/InviteFriends";
 
@@ -53,6 +54,16 @@ const t = {
     exportData: "تصدير بيانات حسابي (JSON)",
     exportHint: "ملف يُنزَّل على جهازك فيه بيانات حسابك الظاهرة هنا فقط — بلا رموز جلسة وبلا محتوى محادثات.",
     accountData: "بيانات حسابي",
+    changeEmail: "تغيير البريد الإلكتروني", newEmail: "البريد الجديد",
+    changeEmailHint: "سنرسل رابط تأكيد إلى البريد الجديد، ولا يتغيّر بريد حسابك إلا بعد فتح الرابط. إن لم يصلك، تحقق من الرسائل غير المرغوبة.",
+    changeEmailSend: "إرسال رابط التأكيد",
+    changeEmailSent: "أرسلنا رابط التأكيد. بريدك الحالي يبقى كما هو حتى تؤكّد الجديد من الرابط.",
+    errSameEmail: "هذا هو بريدك الحالي أصلاً.",
+    sessions: "الجلسات والأجهزة",
+    sessionsHint: "إن فقدت جهازاً أو شككت بجلسة غريبة، سجّل الخروج من كل الأجهزة الأخرى. جلستك هنا تبقى نشطة.",
+    signOutOthers: "تسجيل الخروج من الأجهزة الأخرى",
+    signOutOthersConfirm: "سيُسجَّل الخروج من كل جلساتك الأخرى فوراً. تأكيد؟",
+    signOutOthersDone: "تم تسجيل الخروج من الأجهزة الأخرى ✓ جلستك هنا ما زالت نشطة.",
   },
   en: {
     login: "Sign in", register: "Create account", account: "My account",
@@ -98,6 +109,16 @@ const t = {
     exportData: "Export my account data (JSON)",
     exportHint: "A file downloaded to your device with the account data shown here only — no session tokens, no chat content.",
     accountData: "My account data",
+    changeEmail: "Change email", newEmail: "New email",
+    changeEmailHint: "We will send a confirmation link to the new address; your account email only changes after you open it. Check spam if it does not arrive.",
+    changeEmailSend: "Send confirmation link",
+    changeEmailSent: "Confirmation link sent. Your current email stays until you confirm the new one from the link.",
+    errSameEmail: "That is already your current email.",
+    sessions: "Sessions and devices",
+    sessionsHint: "Lost a device or suspect a strange session? Sign out everywhere else. This session stays active.",
+    signOutOthers: "Sign out other devices",
+    signOutOthersConfirm: "All your other sessions will be signed out immediately. Continue?",
+    signOutOthersDone: "Other devices signed out ✓ This session is still active.",
   },
 };
 
@@ -396,6 +417,8 @@ export function AccountPage({ locale }: { locale: Locale }) {
   const [nameMsg, setNameMsg] = useState(""); const [nameBusy, setNameBusy] = useState(false);
   const [curPw, setCurPw] = useState(""); const [newPw, setNewPw] = useState(""); const [newPw2, setNewPw2] = useState("");
   const [pwMsg, setPwMsg] = useState(""); const [pwBusy, setPwBusy] = useState(false);
+  const [newEmail, setNewEmail] = useState(""); const [emailMsg, setEmailMsg] = useState(""); const [emailBusy, setEmailBusy] = useState(false);
+  const [sessMsg, setSessMsg] = useState(""); const [sessBusy, setSessBusy] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -448,6 +471,31 @@ export function AccountPage({ locale }: { locale: Locale }) {
       setPwMsg(s.passwordChanged);
     } catch (err) { setPwMsg(authErrorMessage(err, s)); }
     finally { setPwBusy(false); }
+  }
+
+  async function submitChangeEmail(e: FormEvent) {
+    e.preventDefault(); setEmailMsg("");
+    const value = newEmail.trim().toLowerCase();
+    if (!session) return;
+    if (value === email.trim().toLowerCase()) { setEmailMsg(s.errSameEmail); return; }
+    setEmailBusy(true);
+    try {
+      await changeEmail(session.access_token, value);
+      setNewEmail(""); setEmailMsg(s.changeEmailSent);
+    } catch (err) { setEmailMsg(authErrorMessage(err, s)); }
+    finally { setEmailBusy(false); }
+  }
+
+  async function submitSignOutOthers() {
+    setSessMsg("");
+    if (!session) return;
+    if (!window.confirm(s.signOutOthersConfirm)) return;
+    setSessBusy(true);
+    try {
+      await signOutOtherDevices(session.access_token);
+      setSessMsg(s.signOutOthersDone);
+    } catch (err) { setSessMsg(authErrorMessage(err, s)); }
+    finally { setSessBusy(false); }
   }
 
   function exportData() {
@@ -553,6 +601,24 @@ export function AccountPage({ locale }: { locale: Locale }) {
             {pwMsg && <p role="status" className="mt-3 rounded-2xl border border-teal-500/30 bg-teal-500/10 p-3 text-sm">{pwMsg}</p>}
             <button type="submit" disabled={pwBusy} className={`${primaryCls} mt-3`}>{s.changePassword}</button>
           </form>
+
+          <form onSubmit={submitChangeEmail} className="rounded-2xl border border-border/70 bg-muted/30 p-4">
+            <h2 className="text-base font-extrabold">{s.changeEmail}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.changeEmailHint}</p>
+            <label className="mt-3 block text-sm font-medium">{s.newEmail}
+              <input type="email" required autoComplete="email" dir="ltr" placeholder={s.emailPh}
+                value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className={inputCls} />
+            </label>
+            {emailMsg && <p role="status" className="mt-3 rounded-2xl border border-teal-500/30 bg-teal-500/10 p-3 text-sm">{emailMsg}</p>}
+            <button type="submit" disabled={emailBusy} className={`${primaryCls} mt-3`}>{s.changeEmailSend}</button>
+          </form>
+
+          <div className="rounded-2xl border border-border/70 bg-muted/30 p-4">
+            <h2 className="text-base font-extrabold">{s.sessions}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.sessionsHint}</p>
+            {sessMsg && <p role="status" className="mt-3 rounded-2xl border border-teal-500/30 bg-teal-500/10 p-3 text-sm">{sessMsg}</p>}
+            <button type="button" disabled={sessBusy} onClick={submitSignOutOthers} className={`${ghostCls} mt-3`}>{s.signOutOthers}</button>
+          </div>
 
           <div className="rounded-2xl border border-border/70 bg-muted/30 p-4">
             <h2 className="text-base font-extrabold">{s.accountData}</h2>
