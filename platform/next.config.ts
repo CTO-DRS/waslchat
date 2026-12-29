@@ -85,32 +85,59 @@ const webSecurityHeaders = [
 
 const PAGES = "https://cto-drs.github.io/waslchat";
 
+// The web app also lives at web.waslchat.app, served from the root of
+// that host. The Flutter build keeps base href /web/, so on that host
+// /web/:path* maps to itself and every other path maps under /web/.
+const webHost = [{ type: "host" as const, value: "web.waslchat.app" }];
+
 const nextConfig: NextConfig = {
   async headers() {
     return [
       // Flutter Web gets its scoped policy; everything else stays strict.
       { source: "/web", headers: webSecurityHeaders },
       { source: "/web/:path*", headers: webSecurityHeaders },
+      // On web.waslchat.app the app is at the root, so every path there
+      // gets the web policy and none gets the strict one (two CSP
+      // headers would intersect and block CanvasKit again).
+      { source: "/:path*", has: webHost, headers: webSecurityHeaders },
       {
         source: "/((?!web(?:/|$)).*)",
+        missing: webHost,
         headers: securityHeaders,
       },
     ];
   },
   async rewrites() {
-    return [
-      { source: "/hero.jpg", destination: `${PAGES}/hero.jpg` },
-      { source: "/security.jpg", destination: `${PAGES}/security.jpg` },
-      { source: "/web", destination: `${PAGES}/web/` },
-      { source: "/web/:path*", destination: `${PAGES}/web/:path*` },
-      { source: "/bots", destination: `${PAGES}/bots/` },
-      { source: "/bots/:path*", destination: `${PAGES}/bots/:path*` },
-      { source: "/admin", destination: `${PAGES}/admin/` },
-      { source: "/admin/:path*", destination: `${PAGES}/admin/:path*` },
-      // Full approved privacy text (legacy static page) — the summary
-      // page's "full text" button must not loop back to itself.
-      { source: "/privacy/full", destination: `${PAGES}/privacy/` },
-    ];
+    return {
+      // beforeFiles: on web.waslchat.app the app must win over the
+      // platform filesystem routes, including the home page at /.
+      beforeFiles: [
+        {
+          source: "/web/:path*",
+          has: webHost,
+          destination: `${PAGES}/web/:path*`,
+        },
+        { source: "/", has: webHost, destination: `${PAGES}/web/` },
+        {
+          source: "/:path*",
+          has: webHost,
+          destination: `${PAGES}/web/:path*`,
+        },
+      ],
+      afterFiles: [
+        { source: "/hero.jpg", destination: `${PAGES}/hero.jpg` },
+        { source: "/security.jpg", destination: `${PAGES}/security.jpg` },
+        { source: "/web", destination: `${PAGES}/web/` },
+        { source: "/web/:path*", destination: `${PAGES}/web/:path*` },
+        { source: "/bots", destination: `${PAGES}/bots/` },
+        { source: "/bots/:path*", destination: `${PAGES}/bots/:path*` },
+        { source: "/admin", destination: `${PAGES}/admin/` },
+        { source: "/admin/:path*", destination: `${PAGES}/admin/:path*` },
+        // Full approved privacy text (legacy static page) — the summary
+        // page's "full text" button must not loop back to itself.
+        { source: "/privacy/full", destination: `${PAGES}/privacy/` },
+      ],
+    };
   },
 };
 
