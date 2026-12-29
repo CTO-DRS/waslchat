@@ -1,0 +1,39 @@
+# NeoKey EmojiHints: الإيموجي<TAB>الكلمات مفصولة بـ TAB
+❤️	حب	احبك	أحبك	حبيبي	حبيبتي	قلبي	love	heart
+😂	هههه	ههههه	هههههه	ضحك	lol	haha	hahaha	funny
+😍	جميل	حلو	روعة	رائع	beautiful	amazing	wow
+👍	تمام	اوكي	طيب	ok	okay	good	great
+🙏	شكرا	شكراً	مشكور	يعطيك	thanks	thank	please
+🤲	الله	اللهم	يارب	آمين	امين	دعاء
+🌹	ورد	وردة	rose	flower
+☕	قهوة	شاي	coffee	tea
+😢	حزين	زعلان	sad	cry
+😡	معصب	زعل	angry
+🎉	مبروك	مبارك	عيد	congrats	party	celebrate
+🎂	ميلاد	birthday	cake
+☀️	صباح	شمس	morning	sun
+🌙	مساء	ليل	رمضان	night	moon
+😴	نوم	نعسان	sleep	tired
+🍔	اكل	جوعان	غدا	عشا	food	hungry	lunch	dinner
+🚗	سيارة	طريق	car	drive
+✈️	سفر	طيارة	مطار	travel	flight
+⚽	كورة	مباراة	هلال	نصر	اتحاد	football	soccer	match
+🔥	نار	قوي	fire	lit	hot
+💯	اكيد	أكيد	بالضبط	exactly	sure
+😎	كشخة	cool
+🤔	يمكن	ممكن	think	maybe	hmm
+👋	هلا	مرحبا	اهلا	أهلا	hi	hello	hey	bye
+💪	بطل	قوة	strong	gym
+🕋	مكة	عمرة	حج	كعبة
+🕌	مسجد	صلاة	المدينة	جمعة	mosque
+📞	اتصل	كلمني	call	phone
+💰	فلوس	راتب	money	cash
+🎁	هدية	gift
+😘	بوسة	kiss
+🥺	لطيف	please
+✅	تم	خلاص	done
+⏰	وقت	ساعة	time
+🏠	بيت	البيت	home	house
+💼	دوام	شغل	عمل	work	job
+📚	دراسة	مدرسة	جامعة	study	school
+🌧️	مطر	rain
